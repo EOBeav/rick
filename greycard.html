@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>greycard — Scene-Referred RAW Editor Overview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        card18: '#777777', // 18% middle grey approximation in sRGB
+                        obsidian: '#121214',
+                        charcoal: '#1A1A1E',
+                        slatepanel: '#232329',
+                        accent: '#E86A33', // Lambda theme inspired orange
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbars and smooth transitions */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121214;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #32323A;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4A4A55;
+        }
+        .tab-active {
+            border-bottom: 2px solid #E86A33;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-zinc-200 font-sans antialiased selection:bg-accent/30 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-obsidian/90 backdrop-blur-md border-b border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <!-- 18% Grey Card Visual Mark -->
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-zinc-400 via-card18 to-zinc-700 border border-zinc-500/40 shadow-inner flex items-center justify-center">
+                    <span class="text-[10px] font-mono font-bold text-zinc-900">18%</span>
+                </div>
+                <div>
+                    <span class="text-lg font-bold tracking-tight text-white">greycard</span>
+                    <span class="ml-2 text-xs font-mono px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">v0.14 / v0.15</span>
+                </div>
+            </div>
+            
+            <nav class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
+                <a href="#philosophy" class="hover:text-white transition-colors">Architecture</a>
+                <a href="#xtrans" class="hover:text-white transition-colors">X-Trans &amp; Fuji</a>
+                <a href="#releases" class="hover:text-white transition-colors">0.14 &amp; 0.15 Releases</a>
+                <a href="#migration" class="hover:text-white transition-colors">C1 &amp; RT Map</a>
+            </nav>
+
+            <div class="flex items-center space-x-3">
+                <span class="hidden sm:inline-block text-xs text-zinc-500 font-mono">GPL-3.0-or-later</span>
+                <button onclick="scrollToSection('releases')" class="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-orange-600 text-white text-xs font-semibold transition-all shadow-lg shadow-accent/20">
+                    What's New
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden border-b border-zinc-800/80 bg-gradient-to-b from-charcoal to-obsidian py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-zinc-800/80 border border-zinc-700/80 text-xs font-medium text-zinc-300">
+                        <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                        <span>Tailored for X-Trans Photographers &amp; C1 / RawTherapee Veterans</span>
+                    </div>
+                    
+                    <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white leading-tight">
+                        Scene-referred light.<br>
+                        <span class="text-zinc-400">Folders stay in charge.</span>
+                    </h1>
+                    
+                    <p class="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-2xl">
+                        Named after the photographer's 18% grey card, <strong class="text-zinc-200">greycard</strong> combines RawTherapee's mathematical demosaicing and detail engines with Capture One-caliber color management, fast library culling, and local AI tools—running natively on Linux, macOS, and Windows.
+                    </p>
+
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <div class="px-4 py-2.5 rounded-xl bg-slatepanel border border-zinc-700/60 text-xs">
+                            <span class="text-zinc-400 block">Working Color Space</span>
+                            <span class="font-mono font-semibold text-white">Linear Rec.2020</span>
+                        </div>
+                        <div class="px-4 py-2.5 rounded-xl bg-slatepanel border border-zinc-700/60 text-xs">
+                            <span class="text-zinc-400 block">Sidecar Storage</span>
+                            <span class="font-mono font-semibold text-white">.gcd + Optional .xmp</span>
+                        </div>
+                        <div class="px-4 py-2.5 rounded-xl bg-slatepanel border border-zinc-700/60 text-xs">
+                            <span class="text-zinc-400 block">X-Trans Demosaic</span>
+                            <span class="font-mono font-semibold text-accent">GPU Markesteijn</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Workspace Layout Preview Card -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-charcoal border border-zinc-700/70 shadow-2xl overflow-hidden">
+                        <!-- Top Bar Mockup -->
+                        <div class="bg-obsidian px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between text-xs text-zinc-400">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                                <span class="ml-2 font-mono text-zinc-300">DSCF0482.RAF — X-H2S</span>
+                            </div>
+                            <span class="font-mono text-[11px] text-accent">Help · v0.15 Layout</span>
+                        </div>
+                        
+                        <!-- Workspace Architecture Diagram -->
+                        <div class="p-4 grid grid-cols-12 gap-2 h-72 bg-obsidian/60 text-[11px]">
+                            <!-- Left Strip -->
+                            <div class="col-span-2 bg-slatepanel rounded-lg p-2 flex flex-col justify-between border border-zinc-800">
+                                <div class="space-y-2 text-center">
+                                    <div class="p-1.5 rounded bg-zinc-800 text-zinc-300 font-medium">Lib</div>
+                                    <div class="p-1.5 rounded bg-accent/20 text-accent border border-accent/40 font-semibold">Dev</div>
+                                    <div class="p-1.5 rounded text-zinc-400">Info (I)</div>
+                                </div>
+                                <div class="text-center text-zinc-500 font-mono text-[10px]">Set</div>
+                            </div>
+
+                            <!-- Viewport -->
+                            <div class="col-span-6 bg-zinc-900 rounded-lg p-3 flex flex-col justify-between border border-zinc-800 relative">
+                                <div class="flex justify-between items-center text-[10px] font-mono text-zinc-400">
+                                    <span>1:1 GPU Markesteijn</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">Y Split</span>
+                                </div>
+                                <div class="my-auto text-center space-y-1">
+                                    <div class="w-12 h-12 mx-auto rounded-full bg-gradient-to-tr from-zinc-700 to-zinc-500 flex items-center justify-center shadow-inner">
+                                        <span class="font-mono text-xs text-white font-bold">0.18</span>
+                                    </div>
+                                    <p class="text-zinc-400">Instant Camera JPEG &rarr; Linear RAW</p>
+                                </div>
+                                <div class="flex justify-between text-[10px] text-zinc-500 font-mono">
+                                    <span>Filmstrip (Ctrl+Click)</span>
+                                    <span>AgX / Per-Ch</span>
+                                </div>
+                            </div>
+
+                            <!-- Right Develop Panel -->
+                            <div class="col-span-4 bg-slatepanel rounded-lg p-2 space-y-1.5 border border-zinc-800 overflow-hidden">
+                                <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 px-1">Develop Tools</div>
+                                <div class="p-1.5 rounded bg-zinc-800/90 text-zinc-200 flex justify-between">
+                                    <span>Look</span>
+                                    <span class="text-accent font-mono">Provia Fit</span>
+                                </div>
+                                <div class="p-1.5 rounded bg-zinc-800/90 text-zinc-200 flex justify-between">
+                                    <span>Light</span>
+                                    <span class="text-zinc-400 font-mono">+0.8 EV</span>
+                                </div>
+                                <div class="p-1.5 rounded bg-zinc-800/90 text-zinc-200 flex justify-between">
+                                    <span>Oklab Mix</span>
+                                    <span class="text-zinc-400 font-mono">Active</span>
+                                </div>
+                                <div class="p-1.5 rounded bg-zinc-800/90 text-zinc-200 flex justify-between">
+                                    <span>Noise</span>
+                                    <span class="text-emerald-400 font-mono">Learned</span>
+                                </div>
+                                <div class="p-1.5 rounded bg-zinc-800/90 text-zinc-200 flex justify-between">
+                                    <span>Sharpen</span>
+                                    <span class="text-zinc-400 font-mono">RL Deconv</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Philosophy Section -->
+    <section id="philosophy" class="py-16 border-b border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12">
+                <h2 class="text-2xl sm:text-3xl font-bold text-white">Core Pipeline &amp; Architecture</h2>
+                <p class="mt-2 text-zinc-400 max-w-3xl">Two foundational decisions define greycard: operating strictly on linear scene light and keeping your filesystem folders as the single source of truth.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="p-6 rounded-2xl bg-charcoal border border-zinc-800 hover:border-zinc-700 transition-all">
+                    <div class="w-10 h-10 rounded-xl bg-accent/15 text-accent flex items-center justify-center mb-4 font-mono font-bold">01</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Scene-Referred Rec.2020</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Mid-grey sits at <code class="text-zinc-200 bg-zinc-800 px-1 rounded">0.18</code> and highlights extend linearly above 1.0. Exposure acts as a true photographic multiply, white balance operates on linear light, and display tone curves (<strong class="text-zinc-200">Per-channel</strong> or <strong class="text-zinc-200">AgX</strong>) sit at the very end of the chain so highlights roll off without hue shifts.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="p-6 rounded-2xl bg-charcoal border border-zinc-800 hover:border-zinc-700 transition-all">
+                    <div class="w-10 h-10 rounded-xl bg-accent/15 text-accent flex items-center justify-center mb-4 font-mono font-bold">02</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Non-Proprietary Folder Library</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        greycard watches your folders without locking images inside a monolithic catalog. Edits live in compact <code class="text-zinc-200 bg-zinc-800 px-1 rounded">.gcd</code> sidecars (or a hidden <code class="text-zinc-200 bg-zinc-800 px-1 rounded">.greycard/</code> folder), while standard <code class="text-zinc-200 bg-zinc-800 px-1 rounded">.xmp</code> files sync ratings, color labels, and keywords with Lightroom and darktable.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="p-6 rounded-2xl bg-charcoal border border-zinc-800 hover:border-zinc-700 transition-all">
+                    <div class="w-10 h-10 rounded-xl bg-accent/15 text-accent flex items-center justify-center mb-4 font-mono font-bold">03</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">RawTherapee Math + GPU Speed</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Critical algorithms—including RCD, AMaZE, Markesteijn demosaicing, Richardson-Lucy capture sharpening, and hue-gated defringing—are ported directly from RawTherapee into Rust and WGSL compute shaders, verified bit-accurately against CPU reference implementations.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fujifilm X-Trans Spotlight -->
+    <section id="xtrans" class="py-16 border-b border-zinc-800/80 bg-charcoal/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-accent font-semibold">Fujifilm X-T20 &amp; X-H2S Workflow</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">First-Class X-Trans Support</h2>
+                </div>
+                <p class="text-sm text-zinc-400 max-w-xl">
+                    Built specifically to avoid the "worm" artifacts and color smearing common in commercial X-Trans pipelines, while preserving your Fujifilm Film Simulations.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="p-5 rounded-2xl bg-slatepanel border border-zinc-800">
+                    <h4 class="font-semibold text-white text-sm mb-2">GPU Markesteijn Demosaic</h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        Full Markesteijn demosaicing for 6x6 X-Trans arrays runs natively on the GPU via compute shaders, delivering bit-identical accuracy to RawTherapee's CPU engine with interactive responsiveness on 26MP X-H2S and 24MP X-T20 files.
+                    </p>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slatepanel border border-zinc-800">
+                    <h4 class="font-semibold text-white text-sm mb-2">Dedicated X-Trans AI Denoise</h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        In the <strong>Noise</strong> panel, greycard ships separate, dedicated neural networks trained specifically for X-Trans CFA patterns alongside its wavelet profiled denoiser—and even supports X-Trans AI denoising inside HDR/Pano/Focus merges.
+                    </p>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slatepanel border border-zinc-800">
+                    <h4 class="font-semibold text-white text-sm mb-2">Fit This Camera's Look…</h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        Because every <code class="text-zinc-200">.RAF</code> embeds an in-camera JPEG (Provia, Classic Chrome, Reala Ace, Acros), greycard can analyze a sample of your frames and generate a custom 3D look in the <strong>LOOK</strong> panel with a <strong>Strength</strong> slider.
+                    </p>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slatepanel border border-zinc-800">
+                    <h4 class="font-semibold text-white text-sm mb-2">Deconvolution Sharpening</h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        Replaces aggressive unsharp masking with RawTherapee's Capture Sharpening (RL deconvolution) protected by a noise/flat-area threshold mask—extracting crisp Fujinon lens detail without sharpening X-Trans grain.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Version 0.14 & 0.15 Evolution Section -->
+    <section id="releases" class="py-16 border-b border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <span class="text-xs font-mono uppercase tracking-wider text-accent font-semibold">Recent Release Milestones</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Evolution Through v0.14 &amp; v0.15</h2>
+                <p class="mt-2 text-sm text-zinc-400 max-w-3xl">
+                    Following the major schema 10 overhaul in 0.13, versions <strong class="text-zinc-200">0.14.0</strong> and <strong class="text-zinc-200">0.15.0</strong> transformed GPU shader compilation, workspace ergonomics, and X-Trans processing throughput.
+                </p>
+            </div>
+
+            <!-- Interactive Filter Tabs -->
+            <div class="flex flex-wrap gap-2 border-b border-zinc-800 pb-4 mb-8" id="release-tabs">
+                <button onclick="filterReleases('all', this)" class="px-4 py-2 rounded-lg text-xs font-semibold bg-accent text-white transition-all">
+                    All Recent Highlights (0.14 &rarr; 0.15)
+                </button>
+                <button onclick="filterReleases('v014', this)" class="px-4 py-2 rounded-lg text-xs font-semibold bg-charcoal text-zinc-400 hover:text-white border border-zinc-800 transition-all">
+                    Version 0.14 Highlights
+                </button>
+                <button onclick="filterReleases('v015', this)" class="px-4 py-2 rounded-lg text-xs font-semibold bg-charcoal text-zinc-400 hover:text-white border border-zinc-800 transition-all">
+                    Version 0.15 Highlights
+                </button>
+                <button onclick="filterReleases('gpu', this)" class="px-4 py-2 rounded-lg text-xs font-semibold bg-charcoal text-zinc-400 hover:text-white border border-zinc-800 transition-all">
+                    GPU &amp; X-Trans Engine
+                </button>
+            </div>
+
+            <!-- Feature Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="release-cards">
+                
+                <!-- Item 1: 0.14 Per-Edit Shaders -->
+                <div class="release-card p-6 rounded-2xl bg-charcoal border border-zinc-800 flex flex-col justify-between" data-tags="v014 gpu">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-blue-500/15 text-blue-400 border border-blue-500/30">v0.14.0 Core</span>
+                            <span class="text-xs font-mono text-zinc-500">§472 / Rendering</span>
+                        </div>
+                        <h3 class="text-base font-semibold text-white mb-2">Specialized Per-Edit GPU Shaders</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            Introduced specialized shader variants compiled for the active edit pipeline rather than running inactive passes through one monolithic shader—dramatically cutting frame latency during interactive slider adjustments. (Includes <code class="text-zinc-300">GREYCARD_SHADER_VARIANTS=off</code> diagnostic fallback).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 2: 0.14 Sidecar & Archive Stability -->
+                <div class="release-card p-6 rounded-2xl bg-charcoal border border-zinc-800 flex flex-col justify-between" data-tags="v014">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-blue-500/15 text-blue-400 border border-blue-500/30">v0.14.0 Library</span>
+                            <span class="text-xs font-mono text-zinc-500">Multi-Machine</span>
+                        </div>
+                        <h3 class="text-base font-semibold text-white mb-2">Resilient NAS &amp; Two-Computer Sync</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            Hardened multi-machine archive reconciliation and schema 10 sidecar handling: edits made on separate computers merge cleanly with both histories preserved, while network share drops pause scans cleanly without blocking the UI.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 3: 0.14 / 0.15 GPU Markesteijn -->
+                <div class="release-card p-6 rounded-2xl bg-charcoal border border-zinc-800 flex flex-col justify-between" data-tags="v015 gpu">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-accent/15 text-accent border border-accent/30">v0.15.0 X-Trans</span>
+                            <span class="text-xs font-mono text-zinc-500">§836 / PR 478</span>
+                        </div>
+                        <h3 class="text-base font-semibold text-white mb-2">Bit-Exact Markesteijn on the GPU</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            Moved Fujifilm X-Trans Markesteijn demosaicing onto the graphics card with bit-identical results to the CPU reference, plus GPU-accelerated plain demosaic pairing for sub-100% AI denoise previews.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 4: 0.15 Workspace Strips & Info -->
+                <div class="release-card p-6 rounded-2xl bg-charcoal border border-zinc-800 flex flex-col justify-between" data-tags="v015">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-accent/15 text-accent border border-accent/30">v0.15.0 UI</span>
+                            <span class="text-xs font-mono text-zinc-500">§858 / §863</span>
+                        </div>
+                        <h3 class="text-base font-semibold text-white mb-2">Workspace Strips, Info Card &amp; Y Split</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            Reorganized navigation into clean left/right workspace strips with independent sidebar memory per view. Added a dedicated <strong>Info (I)</strong> metadata card and synchronized side-by-side / split before-and-after comparison (<strong>Y</strong> / <strong>Shift+Y</strong>).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 5: 0.15 2x Local Contrast & Texture -->
+                <div class="release-card p-6 rounded-2xl bg-charcoal border border-zinc-800 flex flex-col justify-between" data-tags="v015 gpu">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-accent/15 text-accent border border-accent/30">v0.15.0 Develop</span>
+                            <span class="text-xs font-mono text-zinc-500">§841 / §850</span>
+                        </div>
+                        <h3 class="text-base font-semibold text-white mb-2">2&times; Faster Local Contrast &amp; Finer Texture</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            <strong>Texture</strong>, <strong>Clarity</strong>, and <strong>Structure</strong> run twice as fast on the GPU. Texture's edge guard was tuned to reach fine fur, grass, and foliage (~2&times; lift at +100) without amplifying sensor grain.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 6: 0.15 Output Sharpen Mask & Noise Mode Row -->
+                <div class="release-card p-6 rounded-2xl bg-charcoal border border-zinc-800 flex flex-col justify-between" data-tags="v015">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-accent/15 text-accent border border-accent/30">v0.15.0 Tools</span>
+                            <span class="text-xs font-mono text-zinc-500">§856 / §861</span>
+                        </div>
+                        <h3 class="text-base font-semibold text-white mb-2">Output Sharpen Mask &amp; Noise Mode Row</h3>
+                        <p class="text-xs text-zinc-400 leading-relaxed">
+                            Added a red threshold overlay (<strong>Show mask</strong>) to <strong>Output sharpen</strong>, streamlined the <strong>Noise</strong> panel into a top selector (Off / Profiled / Learned), and accelerated <strong>Heal</strong> brushes by 6&times; across all CPU cores.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Capture One & RawTherapee Translation Guide -->
+    <section id="migration" class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <span class="text-xs font-mono uppercase tracking-wider text-accent font-semibold">Feature Locator</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Capture One &amp; RawTherapee &rarr; greycard Map</h2>
+                <p class="mt-2 text-sm text-zinc-400 max-w-3xl">
+                    Where to find your familiar tools inside greycard's interface and shortcuts.
+                </p>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-zinc-800 bg-charcoal">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-zinc-800 bg-obsidian/60 text-xs uppercase font-mono text-zinc-400">
+                            <th class="py-4 px-5">Workflow Task</th>
+                            <th class="py-4 px-5">Capture One / RawTherapee</th>
+                            <th class="py-4 px-5 text-accent">greycard Location &amp; Shortcut</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-800/80 text-xs sm:text-sm">
+                        <tr class="hover:bg-slatepanel/40 transition-colors">
+                            <td class="py-4 px-5 font-medium text-white">Demosaic Method</td>
+                            <td class="py-4 px-5 text-zinc-400">RT: Raw &rarr; Sensor with X-Trans Matrix (Markesteijn)</td>
+                            <td class="py-4 px-5 text-zinc-200">Develop Tab &rarr; <strong>Demosaic</strong> (Auto-selects GPU Markesteijn for X-Trans)</td>
+                        </tr>
+                        <tr class="hover:bg-slatepanel/40 transition-colors">
+                            <td class="py-4 px-5 font-medium text-white">Color Editor / Hue-Sat</td>
+                            <td class="py-4 px-5 text-zinc-400">C1: Color Editor (Basic / Skin Tone)</td>
+                            <td class="py-4 px-5 text-zinc-200">Develop &rarr; <strong>Color mixer</strong> (Oklab perceptual space) + Color Range Mask (Skin preset)</td>
+                        </tr>
+                        <tr class="hover:bg-slatepanel/40 transition-colors">
+                            <td class="py-4 px-5 font-medium text-white">3-Way Color Wheels</td>
+                            <td class="py-4 px-5 text-zinc-400">C1: Color Balance (Shadow / Midtone / Highlight)</td>
+                            <td class="py-4 px-5 text-zinc-200">Develop &rarr; <strong>Color grading</strong> (Shadows, Mid-tones, Highlights wheels + Balance)</td>
+                        </tr>
+                        <tr class="hover:bg-slatepanel/40 transition-colors">
+                            <td class="py-4 px-5 font-medium text-white">Film Simulations / Base</td>
+                            <td class="py-4 px-5 text-zinc-400">C1: Base Characteristics &rarr; ICC Curve</td>
+                            <td class="py-4 px-5 text-zinc-200">Develop &rarr; <strong>Look</strong> (Use <em>Fit this camera's look…</em> to clone Fuji JPEG styles)</td>
+                        </tr>
+                        <tr class="hover:bg-slatepanel/40 transition-colors">
+                            <td class="py-4 px-5 font-medium text-white">Deconvolution Sharpen</td>
+                            <td class="py-4 px-5 text-zinc-400">RT: Detail &rarr; Capture Sharpening (RL Deconvolution)</td>
+                            <td class="py-4 px-5 text-zinc-200">Develop &rarr; <strong>Sharpen</strong> (Includes red threshold <em>Show mask</em>)</td>
+                        </tr>
+                        <tr class="hover:bg-slatepanel/40 transition-colors">
+                            <td class="py-4 px-5 font-medium text-white">Layers &amp; AI Masking</td>
+                            <td class="py-4 px-5 text-zinc-400">C1: Layers Tool Tab (Luma Range, AI Subject/Background)</td>
+                            <td class="py-4 px-5 text-zinc-200">Right Strip &rarr; <strong>Masks</strong> tab (Gradient, Radial, Brush, Oklab Luma/Color, Local AI Models)</td>
+                        </tr>
+                        <tr class="hover:bg-slatepanel/40 transition-colors">
+                            <td class="py-4 px-5 font-medium text-white">Before / After View</td>
+                            <td class="py-4 px-5 text-zinc-400">C1: Alt+Click Reset / Split View</td>
+                            <td class="py-4 px-5 text-zinc-200">Press <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded border border-zinc-700 font-mono text-xs">Y</kbd> (Side-by-side) or <kbd class="px-1.5 py-0.5 bg-zinc-800 rounded border border-zinc-700 font-mono text-xs">Shift+Y</kbd> (Split screen)</td>
+                        </tr>
+                        <tr class="hover:bg-slatepanel/40 transition-colors">
+                            <td class="py-4 px-5 font-medium text-white">Metadata &amp; EXIF</td>
+                            <td class="py-4 px-5 text-zinc-400">C1: Metadata Tool Tab</td>
+                            <td class="py-4 px-5 text-zinc-200">Left Strip &rarr; <strong>Info</strong> (<kbd class="px-1.5 py-0.5 bg-zinc-800 rounded border border-zinc-700 font-mono text-xs">I</kbd>) or hover thumbnail in Grid/Filmstrip</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-800/80 bg-obsidian py-10 text-xs text-zinc-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-2">
+                <span class="font-semibold text-zinc-300">greycard</span>
+                <span>· Free &amp; Open Source RAW Photo Editor (GPL-3.0-or-later)</span>
+            </div>
+            <div class="font-mono text-zinc-500">
+                Built for Linear Rec.2020 &amp; Fujifilm X-Trans Workflows
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll helper
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Interactive release filter logic
+        function filterReleases(tag, btnElement) {
+            // Reset button styles
+            const buttons = document.querySelectorAll('#release-tabs button');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-accent', 'text-white');
+                btn.classList.add('bg-charcoal', 'text-zinc-400', 'border', 'border-zinc-800');
+            });
+
+            // Highlight active button
+            btnElement.classList.remove('bg-charcoal', 'text-zinc-400', 'border', 'border-zinc-800');
+            btnElement.classList.add('bg-accent', 'text-white');
+
+            // Filter cards
+            const cards = document.querySelectorAll('.release-card');
+            cards.forEach(card => {
+                const tags = card.getAttribute('data-tags') || '';
+                if (tag === 'all' || tags.includes(tag)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
