@@ -1,0 +1,3376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="aurora">
+  <title>Culling in greycard — The Cull Tab &amp; Fast-Pass Workflow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora palette */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Semantic & greycard label colors */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+      --label-red: #f27474;
+      --label-yellow: #e8b954;
+      --label-green: #87d69b;
+      --label-blue: #63c7d6;
+      --label-purple: #b596e8;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.25rem, 1.4rem + 3.2vw, 3.85rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.35rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --purple-tint: color-mix(in srgb, var(--label-purple) 14%, transparent);
+      --scrim: color-mix(in srgb, var(--background) 86%, transparent);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-size: var(--display-size);
+      line-height: 1.08;
+      max-width: 22ch;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      line-height: 1.14;
+      margin-bottom: var(--space-sm);
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    p {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.5rem;
+      padding: 0.1rem 0.42rem;
+      border-radius: 0.3rem;
+      background: var(--background);
+      border: var(--hairline-strong);
+      font-family: var(--font-label);
+      font-size: 0.78em;
+      font-weight: 500;
+      color: var(--on-surface);
+      line-height: 1.35;
+      vertical-align: baseline;
+    }
+    code {
+      font-family: var(--font-label);
+      font-size: 0.88em;
+      background: var(--surface-container-high);
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.25rem;
+      color: var(--on-primary-container);
+    }
+
+    /* Hero & Key Metrics */
+    .hero {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xl);
+    }
+    .hero-top {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .metric-tile {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      padding: var(--space-md) var(--space-lg);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    /* Section Layout */
+    .section {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-header {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .section-intro {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+    }
+
+    /* Section 1: Anatomy Grid */
+    .anatomy-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .zone-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .zone-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .zone-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .zone-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      background: var(--cyan-tint);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 0.15rem 0.5rem;
+    }
+    .zone-card p {
+      color: var(--on-surface-variant);
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+    .mode-compare {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .mode-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .mode-card.is-instant {
+      border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 0.15rem var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      width: fit-content;
+    }
+    .status-chip.cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .status-line-list {
+      display: grid;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .status-line-item {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.85rem;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+    .status-line-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .status-line-item code {
+      background: transparent;
+      padding: 0;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .status-line-item span {
+      color: var(--on-surface-variant);
+      text-align: right;
+    }
+
+    /* Section 2: Interactive Cull Tab Simulator */
+    .sim-guide-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .sim-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-md);
+      align-items: center;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .sim-prompts span strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .sim-reset-btn {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .sim-reset-btn:hover { background: var(--surface-container-high); }
+
+    /* Greycard Application Window Frame */
+    .gc-app {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      container-type: inline-size;
+    }
+
+    /* Top Bar (0.15.0 workspace bar) */
+    .gc-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      flex-wrap: wrap;
+    }
+    .gc-topbar-left, .gc-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .gc-brand {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      letter-spacing: 0.04em;
+    }
+    .gc-view-pills {
+      display: inline-flex;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 2px;
+      gap: 2px;
+    }
+    .gc-seg-btn {
+      min-height: 32px;
+      padding: 0 0.7rem;
+      border: 0;
+      border-radius: 0.35rem;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .gc-seg-btn:hover { color: var(--on-surface); }
+    .gc-seg-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .gc-seg-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .gc-status-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding: 0.2rem 0.55rem;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .gc-status-pill strong { color: var(--primary); font-weight: 500; }
+
+    /* Workspace Body */
+    .gc-workspace {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 340px;
+      min-height: 540px;
+    }
+    .gc-workspace.panels-hidden {
+      grid-template-columns: 0 minmax(0, 1fr) 0;
+    }
+    .gc-workspace.panels-hidden .gc-left-strip,
+    .gc-workspace.panels-hidden .gc-right-panel {
+      display: none;
+    }
+
+    /* Left Strip (0.15.0) */
+    .gc-left-strip {
+      background: var(--surface-container-low);
+      border-right: var(--hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--space-sm) 0;
+      gap: var(--space-xs);
+    }
+    .gc-strip-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .gc-strip-icon-btn:hover { background: var(--surface-container-high); color: var(--on-surface); }
+    .gc-strip-icon-btn.is-active {
+      background: var(--primary-container);
+      color: var(--primary);
+    }
+
+    /* Viewport Stage */
+    .gc-stage {
+      position: relative;
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: var(--space-md);
+      overflow: hidden;
+      min-height: 440px;
+    }
+    .gc-canvas-area {
+      flex: 1 1 auto;
+      display: grid;
+      place-items: center;
+      position: relative;
+      min-height: 340px;
+      width: 100%;
+    }
+
+    /* Single Loupe Frame */
+    .gc-loupe-frame {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      aspect-ratio: 3 / 2;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    .gc-loupe-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .gc-loupe-frame.label-red { box-shadow: inset 0 0 0 3px var(--label-red); }
+    .gc-loupe-frame.label-yellow { box-shadow: inset 0 0 0 3px var(--label-yellow); }
+    .gc-loupe-frame.label-green { box-shadow: inset 0 0 0 3px var(--label-green); }
+    .gc-loupe-frame.label-blue { box-shadow: inset 0 0 0 3px var(--label-blue); }
+    .gc-loupe-frame.label-purple { box-shadow: inset 0 0 0 3px var(--label-purple); }
+
+    /* Compare Grid (2-up or 4-up) & Lightbox Grid */
+    .gc-multi-grid {
+      display: grid;
+      gap: var(--space-sm);
+      width: 100%;
+      height: 100%;
+      align-content: center;
+    }
+    .gc-multi-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gc-multi-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gc-compare-tile {
+      position: relative;
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 3 / 2;
+      padding: 0;
+      text-align: left;
+    }
+    .gc-compare-tile.is-chosen {
+      border-color: var(--primary);
+    }
+    .gc-compare-tile canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .gc-compare-badge {
+      position: absolute;
+      left: 0.45rem;
+      bottom: 0.45rem;
+      background: var(--scrim);
+      border: var(--hairline);
+      border-radius: 0.3rem;
+      padding: 0.12rem 0.45rem;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface);
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .gc-compare-stack-badge {
+      position: absolute;
+      right: 0.45rem;
+      bottom: 0.45rem;
+      background: var(--scrim);
+      border: var(--hairline-strong);
+      border-radius: 0.3rem;
+      padding: 0.12rem 0.45rem;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--primary);
+    }
+
+    /* Overlay Marks on Viewport */
+    .gc-hud-top {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      right: 0.65rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: var(--space-sm);
+    }
+    .gc-hud-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--scrim);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 0.25rem 0.6rem;
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface);
+    }
+    .gc-flag-pick { color: var(--tertiary); font-weight: 600; }
+    .gc-flag-reject { color: var(--error); font-weight: 600; }
+    .gc-stars-lit { color: var(--warning); letter-spacing: 0.05em; }
+    .gc-zoom-pill {
+      background: var(--scrim);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 0.25rem 0.55rem;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--primary);
+    }
+
+    /* Floating Word Confirmation ("3 stars", "Rejected") */
+    .gc-word-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 1.1rem;
+      transform: translateX(-50%) translateY(6px);
+      background: var(--scrim);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0.35rem 0.85rem;
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+      white-space: nowrap;
+      z-index: 4;
+    }
+    .gc-word-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Rejects Folder Sheet / Confirmation Modal Inline */
+    .gc-inline-sheet {
+      position: absolute;
+      inset: auto var(--space-md) var(--space-md) var(--space-md);
+      background: var(--surface-container-high);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: none;
+      gap: var(--space-sm);
+      z-index: 6;
+    }
+    .gc-inline-sheet.is-open { display: grid; }
+    .gc-sheet-actions {
+      display: flex;
+      gap: var(--space-sm);
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    /* Viewport Footer Bar */
+    .gc-stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      flex-wrap: wrap;
+    }
+    .gc-nav-arrows {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    /* Right Panel (Tabs + CULLING + METADATA) */
+    .gc-right-panel {
+      background: var(--surface-container-low);
+      border-left: var(--hairline);
+      display: flex;
+      flex-direction: column;
+      max-height: 620px;
+      overflow-y: auto;
+    }
+    .gc-tab-row {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--hairline);
+      background: var(--surface-container);
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      flex-wrap: wrap;
+    }
+    .gc-tab-gap {
+      width: 1px;
+      height: 18px;
+      background: var(--outline);
+      margin: 0 0.2rem;
+    }
+    .gc-panel-tab {
+      min-height: 30px;
+      padding: 0 0.5rem;
+      border: 0;
+      border-radius: 0.35rem;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-headline);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .gc-panel-tab:hover { color: var(--on-surface); }
+    .gc-panel-tab.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .gc-panel-body {
+      padding: var(--space-sm) var(--space-md) var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* File Header & Shot Info */
+    .gc-file-head {
+      display: grid;
+      gap: 0.2rem;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .gc-file-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .gc-file-name {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .gc-shot-meta {
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Raised Section Box */
+    .gc-section-box {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .gc-section-title {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .gc-control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .gc-control-label {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons inside panel */
+    .gc-btn {
+      min-height: 34px;
+      padding: 0 0.65rem;
+      border-radius: 0.375rem;
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .gc-btn:hover { background: var(--surface-container-high); }
+    .gc-btn.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .gc-btn.primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .gc-btn.danger {
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+      color: var(--error);
+    }
+    .gc-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Rating & Flag Controls */
+    .gc-star-row {
+      display: flex;
+      gap: 0.25rem;
+      align-items: center;
+    }
+    .gc-star-btn {
+      min-width: 28px;
+      min-height: 30px;
+      border: var(--hairline);
+      border-radius: 0.3rem;
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .gc-star-btn.is-lit {
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+      background: var(--amber-tint);
+    }
+    .gc-swatch-row {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+    .gc-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--rounded-full);
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .gc-swatch.red { background: var(--label-red); }
+    .gc-swatch.yellow { background: var(--label-yellow); }
+    .gc-swatch.green { background: var(--label-green); }
+    .gc-swatch.blue { background: var(--label-blue); }
+    .gc-swatch.purple { background: var(--label-purple); }
+    .gc-swatch.is-selected {
+      border-color: var(--on-surface);
+      transform: scale(1.12);
+    }
+
+    /* Toggle Switch */
+    .gc-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      cursor: pointer;
+      padding: 0.2rem 0;
+    }
+    .gc-switch-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      line-height: 1.35;
+    }
+    .gc-switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex: 0 0 auto;
+      border-radius: var(--rounded-full);
+      background: var(--background);
+      border: var(--hairline-strong);
+      cursor: pointer;
+      padding: 0;
+      transition: background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .gc-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: var(--rounded-full);
+      background: var(--on-surface-variant);
+      transition: transform var(--dur-micro) var(--ease-in-out), background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .gc-switch[aria-checked="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .gc-switch[aria-checked="true"]::after {
+      transform: translateX(18px);
+      background: var(--on-primary);
+    }
+
+    /* Show Filter Chips */
+    .gc-filter-group {
+      display: grid;
+      gap: 0.35rem;
+    }
+    .gc-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .gc-chip {
+      min-height: 28px;
+      padding: 0 0.5rem;
+      border-radius: 0.35rem;
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .gc-chip.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .gc-chip.is-excluded {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+      text-decoration: line-through;
+    }
+
+    /* Metadata Inputs */
+    .gc-field {
+      display: grid;
+      gap: 0.25rem;
+    }
+    .gc-field label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+    .gc-input {
+      width: 100%;
+      min-height: 36px;
+      padding: 0.35rem 0.6rem;
+      border-radius: 0.375rem;
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.84rem;
+    }
+    .gc-kw-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .gc-kw-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 0.3rem;
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface);
+    }
+    .gc-kw-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      padding: 0 0.15rem;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+    .gc-kw-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+    .gc-kw-suggest-btn {
+      border: var(--hairline);
+      border-radius: 0.3rem;
+      background: transparent;
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      padding: 0.12rem 0.4rem;
+      cursor: pointer;
+    }
+    .gc-kw-suggest-btn:hover { background: var(--cyan-tint); }
+
+    /* Filmstrip */
+    .gc-filmstrip-wrap {
+      background: var(--surface-container-low);
+      border-top: var(--hairline);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .gc-filmstrip-wrap.is-hidden { display: none; }
+    .gc-filmstrip-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .gc-filmstrip {
+      display: flex;
+      gap: var(--space-sm);
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+    .gc-thumb {
+      position: relative;
+      flex: 0 0 116px;
+      background: var(--surface-container);
+      border: 2px solid var(--outline-variant);
+      border-radius: 0.4rem;
+      padding: 0.25rem;
+      cursor: pointer;
+      display: grid;
+      gap: 0.25rem;
+      text-align: left;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .gc-thumb:hover { border-color: var(--outline); }
+    .gc-thumb.is-selected { border-color: var(--primary); }
+    .gc-thumb.label-red { background: var(--error-tint); }
+    .gc-thumb.label-yellow { background: var(--amber-tint); }
+    .gc-thumb.label-green { background: var(--sage-tint); }
+    .gc-thumb.label-blue { background: var(--cyan-tint); }
+    .gc-thumb.label-purple { background: var(--purple-tint); }
+    .gc-thumb canvas {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      display: block;
+      border-radius: 0.2rem;
+    }
+    .gc-thumb-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+    }
+    .gc-thumb-stack {
+      position: absolute;
+      top: 0.4rem;
+      right: 0.4rem;
+      background: var(--scrim);
+      border: var(--hairline-strong);
+      border-radius: 0.25rem;
+      padding: 0.05rem 0.35rem;
+      font-family: var(--font-label);
+      font-size: 0.66rem;
+      color: var(--primary);
+    }
+
+    /* Section 3: Shortcut Reference Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: var(--hairline-strong);
+    }
+    td {
+      padding: 0.85rem var(--space-lg);
+      border-bottom: var(--hairline);
+      font-size: 0.94rem;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td.col-key {
+      font-family: var(--font-label);
+      white-space: nowrap;
+      width: 1%;
+    }
+    td.col-scope {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      white-space: nowrap;
+    }
+
+    /* Section 4: Speed-Up Latency Chart & 7 Strategies */
+    .latency-panel {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .latency-bars {
+      display: grid;
+      gap: var(--space-md);
+      margin-top: var(--space-xs);
+    }
+    .latency-row {
+      display: grid;
+      gap: 0.35rem;
+    }
+    .latency-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .latency-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .latency-val {
+      font-family: var(--font-label);
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+    .latency-val.slow { color: var(--data-4); }
+    .latency-val.fast { color: var(--tertiary); }
+    .latency-track {
+      height: 12px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .latency-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--data-1);
+    }
+    .latency-fill.fast { background: var(--data-2); }
+    .latency-fill.slow { background: var(--data-4); }
+    .latency-note {
+      font-size: 0.86rem;
+      color: var(--on-surface-variant);
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .tip-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .tip-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+    .tip-card p {
+      color: var(--on-surface-variant);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+    .tip-action {
+      margin-top: var(--space-xs);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--tertiary);
+    }
+
+    /* Footer */
+    .footer-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Responsive Breakpoints */
+    @container (max-width: 880px) {
+      .gc-workspace {
+        grid-template-columns: 1fr;
+      }
+      .gc-left-strip {
+        flex-direction: row;
+        border-right: 0;
+        border-bottom: var(--hairline);
+        padding: var(--space-xs) var(--space-sm);
+      }
+      .gc-right-panel {
+        border-left: 0;
+        border-top: var(--hairline);
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 880px) {
+      .anatomy-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .gc-multi-grid.cols-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-top">
+        <span class="data-label">greycard Loupe Workspace · Culling Guide</span>
+        <h1>Cull raw shoots at camera-JPEG speed before developing a single frame</h1>
+        <p class="lede">
+          greycard separates <strong>Cull</strong> from <strong>Develop</strong> inside the Loupe view. By stepping through pre-decoded embedded camera JPEGs with autofocus-point zoom, focus peaking, side-by-side comparison, and one-keystroke auto-advance, you can triage hundreds of frames in minutes without waiting on raw demosaicing.
+        </p>
+      </div>
+      <div class="metrics-strip">
+        <div class="panel metric-tile">
+          <span class="data-label">Frame Step Latency</span>
+          <span class="metric-value">&lt; 15 ms</span>
+          <span class="metric-delta">12 frames pre-decoded either side</span>
+        </div>
+        <div class="panel metric-tile">
+          <span class="data-label">Preview Orientation Turn</span>
+          <span class="metric-value">~1 ms</span>
+          <span class="metric-delta">Matrix transform, zero raw develop</span>
+        </div>
+        <div class="panel metric-tile">
+          <span class="data-label">Side-by-Side Compare</span>
+          <span class="metric-value">1 · 2 · 4 up</span>
+          <span class="metric-delta">Camera JPEG mode, pointer wheel zoom</span>
+        </div>
+        <div class="panel metric-tile">
+          <span class="data-label">First-Pass Cadence</span>
+          <span class="metric-value">1 key / frame</span>
+          <span class="metric-delta">With Move On enabled in CULLING</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Section 1: Anatomy of the Cull Tab -->
+    <section class="section" aria-labelledby="anatomy-heading">
+      <div class="section-header">
+        <h2 id="anatomy-heading">The Cull tab sits beside Develop and trades raw math for instant triage</h2>
+        <p class="section-intro">
+          In the Loupe view, the right panel’s tab strip reads <code>Cull | Develop · Crop · Masks · Retouch</code>—with Cull separated by a small gap on the left. Press <kbd>C</kbd> from the grid or any editing tab to enter Cull; greycard remembers both your active mode and your selected frame across sessions.
+        </p>
+      </div>
+
+      <div class="anatomy-grid">
+        <div class="zone-list">
+          <article class="zone-card">
+            <div class="zone-head">
+              <h3>1. Workspace Strips &amp; View Toggle</h3>
+              <span class="zone-num">0.15.0 Layout</span>
+            </div>
+            <p>
+              Library, Develop, and Settings sit on a narrow strip at the left; Info (<kbd>I</kbd>) opens a dedicated metadata card; and Help rests in the top bar. Grid, Cull, and Develop each remember which sidebars you put away with <kbd>F6</kbd>, <kbd>F7</kbd>, <kbd>F8</kbd>, or <kbd>Tab</kbd>.
+            </p>
+          </article>
+
+          <article class="zone-card">
+            <div class="zone-head">
+              <h3>2. Picture Switch: Camera JPEG vs. Developed</h3>
+              <span class="zone-num">Top of CULLING</span>
+            </div>
+            <p>
+              <strong>Camera JPEG</strong> reads the embedded JPEG through your monitor profile so navigation is instant—even on a NAS or offline drive via local cached previews. Flipping to <strong>Developed</strong> renders greycard’s raw edit for a second pass at full quality, keeping all rating hotkeys and <em>Move on</em> intact.
+            </p>
+          </article>
+
+          <article class="zone-card">
+            <div class="zone-head">
+              <h3>3. Focus Check, Compare &amp; Instant Turn</h3>
+              <span class="zone-num">1:1 · Peaking · 2/4-Up</span>
+            </div>
+            <p>
+              <kbd>Space</kbd> (<code >1:1</code>) and <kbd>Z</kbd> (<code>3:1</code>) jump straight to the camera’s recorded focus point on CR3, CR2, NEF, ARW, RAF, RW2, ORF, and ORI files. <kbd>Shift+J</kbd> overlays focus peaking—leaving unsharp frames clean—while <kbd>V</kbd> compares 1, 2, or 4 frames and <kbd>[</kbd> / <kbd>]</kbd> rotates sideways shots in a millisecond.
+            </p>
+          </article>
+
+          <article class="zone-card">
+            <div class="zone-head">
+              <h3>4. Show Filters, Metadata &amp; Safe Reject Sweep</h3>
+              <span class="zone-num">Bottom of Panel</span>
+            </div>
+            <p>
+              <strong>Show</strong> filters by stars, flags, color labels, ISO/focal ranges, and text queries (such as <code>focus&gt;0.6</code>). Directly below <code>CULLING</code>, the <code>METADATA</code> box edits Title and auto-completed Keywords across the selection, while <strong>Move rejects…</strong> sweeps <kbd>X</kbd>-flagged files and sidecars into a <code>rejects</code> subfolder without deleting anything.
+            </p>
+          </article>
+        </div>
+
+        <div class="mode-compare">
+          <div class="mode-card is-instant">
+            <span class="status-chip cyan">Default · Camera JPEG Mode</span>
+            <h3>Zero-develop first pass</h3>
+            <p>
+              Decodes 12 neighbors on either side ahead of time. Unedited frames display the camera’s JPEG; edited frames display their cached edit thumbnail, while <kbd>Space</kbd> at 1:1 always shows the full camera JPEG. Compare (<code>1</code>, <code>2</code>, <code>4</code>) is available here.
+            </p>
+          </div>
+
+          <div class="mode-card">
+            <span class="status-chip">Second Pass · Developed Mode</span>
+            <h3>Full-resolution edit verification</h3>
+            <p>
+              Develops each raw in full with the camera’s JPEG standing in until the pipeline lands. Keeps rating keys, <em>Move on</em>, confirmation words, and rating-only <kbd>Ctrl+Z</kbd>, while hiding editing sliders so you judge images cleanly.
+            </p>
+          </div>
+
+          <div class="mode-card">
+            <span class="data-label">Status Line Readouts</span>
+            <p>greycard tells you the exact source of the pixels on screen at every step:</p>
+            <div class="status-line-list">
+              <div class="status-line-item">
+                <code>the camera JPEG</code>
+                <span>Embedded full-res preview</span>
+              </div>
+              <div class="status-line-item">
+                <code>the camera's JPEG beside the raw</code>
+                <span>Paired +JPEG companion file</span>
+              </div>
+              <div class="status-line-item">
+                <code>the edit</code>
+                <span>Cached greycard develop</span>
+              </div>
+              <div class="status-line-item">
+                <code>the local preview</code>
+                <span>Offline or NAS cached copy</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Cull Simulator -->
+    <section class="section" aria-labelledby="demo-heading">
+      <div class="section-header">
+        <h2 id="demo-heading">Interactive demonstration: work a 7-frame shoot in the Cull tab</h2>
+        <p class="section-intro">
+          Try a live simulation of greycard’s Cull workspace. Rate frames (<kbd>1</kbd>–<kbd>5</kbd>), pick (<kbd>P</kbd>) or reject (<kbd>X</kbd>), inspect focus with <kbd>Space</kbd> and <kbd>Shift+J</kbd>, toggle <strong>Move on</strong>, collapse the 3-frame bird burst with <strong>Stack bursts</strong>, and sweep rejects safely to a <code>rejects</code> folder.
+        </p>
+      </div>
+
+      <div class="sim-guide-bar">
+        <div class="sim-prompts">
+          <span><strong>Try:</strong> Enable <em>Move on</em> + press <kbd>P</kbd>/<kbd>X</kbd></span>
+          <span>Check soft portrait <code>0418</code> with <strong>Peaking</strong> (<kbd>Shift+J</kbd>)</span>
+          <span>Click <strong>Stack bursts</strong> on the filmstrip</span>
+          <span>Rotate sideways <code>0422</code> with <kbd>]</kbd></span>
+        </div>
+        <button type="button" class="sim-reset-btn" onclick="resetSimulator()">Reset Shoot</button>
+      </div>
+
+      <div class="gc-app" id="gc-app" tabindex="0" aria-label="Interactive greycard Cull workspace simulator">
+        <!-- Top Bar -->
+        <div class="gc-topbar">
+          <div class="gc-topbar-left">
+            <span class="gc-brand">greycard · Loupe</span>
+            <div class="gc-view-pills" role="group" aria-label="View mode">
+              <button type="button" class="gc-seg-btn is-active" id="btn-view-loupe" onclick="setStageMode('loupe')">Loupe</button>
+              <button type="button" class="gc-seg-btn" id="btn-view-lightbox" onclick="setStageMode('lightbox')">Lightbox (L)</button>
+            </div>
+            <span class="gc-status-pill" id="gc-status-line">Showing <strong>the camera JPEG</strong> · &lt; 15 ms</span>
+          </div>
+          <div class="gc-topbar-right">
+            <button type="button" class="gc-btn" id="btn-hide-panels" onclick="togglePanelsHidden()">Hide Panels (Tab)</button>
+            <button type="button" class="gc-btn" id="btn-toggle-strip" onclick="toggleFilmstrip()">Filmstrip (F6)</button>
+          </div>
+        </div>
+
+        <!-- Workspace Body -->
+        <div class="gc-workspace" id="gc-workspace">
+          <!-- Left Strip (0.15.0) -->
+          <div class="gc-left-strip" aria-label="Workspace strip">
+            <button type="button" class="gc-strip-icon-btn" title="Library / Grid (G)" aria-label="Library view note" onclick="showToast('Grid view [G] shares all ratings & Show filters')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </button>
+            <button type="button" class="gc-strip-icon-btn is-active" title="Loupe (Cull / Develop)" aria-label="Loupe active" onclick="setStageMode('loupe')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button type="button" class="gc-strip-icon-btn" title="Info card (I)" aria-label="Info metadata" onclick="focusMetadata()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+            </button>
+          </div>
+
+          <!-- Center Stage -->
+          <div class="gc-stage">
+            <div class="gc-canvas-area" id="gc-canvas-area">
+              <!-- Single Loupe View -->
+              <div class="gc-loupe-frame" id="gc-loupe-frame">
+                <canvas id="gc-main-canvas" width="720" height="480"></canvas>
+                <div class="gc-hud-top" id="gc-hud-top">
+                  <div class="gc-hud-badges" id="gc-hud-badges">
+                    <span id="hud-flag"></span>
+                    <span id="hud-stars" class="gc-stars-lit"></span>
+                    <span id="hud-label"></span>
+                  </div>
+                  <span class="gc-zoom-pill" id="hud-zoom">Fit · Camera JPEG</span>
+                </div>
+              </div>
+
+              <!-- Compare / Lightbox Multi-Grid -->
+              <div class="gc-multi-grid cols-2" id="gc-multi-grid" style="display: none;"></div>
+
+              <!-- Word Confirmation Toast -->
+              <div class="gc-word-toast" id="gc-word-toast" role="status" aria-live="polite"></div>
+
+              <!-- Inline Move Rejects Confirmation Sheet -->
+              <div class="gc-inline-sheet" id="gc-rejects-sheet" role="dialog" aria-labelledby="rejects-sheet-title">
+                <h4 id="rejects-sheet-title">Move the rejects?</h4>
+                <p id="rejects-sheet-desc" style="font-size: 0.88rem; color: var(--on-surface-variant);"></p>
+                <div class="gc-sheet-actions">
+                  <button type="button" class="gc-btn" onclick="closeRejectsSheet()">Cancel (Esc)</button>
+                  <button type="button" class="gc-btn primary" onclick="confirmMoveRejects()">Move</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="gc-stage-footer">
+              <div class="gc-nav-arrows">
+                <button type="button" class="gc-btn" onclick="stepFrame(-1)" aria-label="Previous frame">← Prev</button>
+                <button type="button" class="gc-btn" onclick="stepFrame(1)" aria-label="Next frame">Next →</button>
+                <button type="button" class="gc-btn" onclick="undoMark()" id="btn-undo-mark">Undo (Ctrl+Z)</button>
+              </div>
+              <span id="gc-frame-counter">Frame 1 of 7 · Click canvas or press ← →</span>
+            </div>
+          </div>
+
+          <!-- Right Panel -->
+          <aside class="gc-right-panel" aria-label="Right inspector panel">
+            <div class="gc-tab-row" role="tablist" aria-label="Loupe tabs">
+              <button type="button" class="gc-panel-tab is-active" id="tab-cull" onclick="setRightTab('cull')" role="tab" aria-selected="true">Cull</button>
+              <span class="gc-tab-gap" aria-hidden="true"></span>
+              <button type="button" class="gc-panel-tab" id="tab-develop" onclick="setRightTab('develop')" role="tab" aria-selected="false">Develop</button>
+              <button type="button" class="gc-panel-tab" onclick="setRightTab('develop')">Crop</button>
+              <button type="button" class="gc-panel-tab" onclick="setRightTab('develop')">Masks</button>
+              <button type="button" class="gc-panel-tab" onclick="setRightTab('develop')">Retouch</button>
+            </div>
+
+            <div class="gc-panel-body" id="gc-cull-panel-body">
+              <!-- Frame Header -->
+              <div class="gc-file-head">
+                <div class="gc-file-name-row">
+                  <span class="gc-file-name" id="panel-filename">IMG_0416.CR3 +JPEG</span>
+                  <span class="status-chip" id="panel-focus-score">Focus 0.91</span>
+                </div>
+                <div class="gc-shot-meta" id="panel-camera-line">Canon EOS R5 · RF 24-70mm F2.8L</div>
+                <div class="gc-shot-meta" id="panel-exposure-line">35mm · f/5.6 · 1/250s · ISO 100</div>
+              </div>
+
+              <!-- CULLING Section -->
+              <div class="gc-section-box" id="culling-controls">
+                <div class="gc-section-title">
+                  <span>CULLING</span>
+                  <span id="panel-stack-indicator"></span>
+                </div>
+
+                <!-- Picture: Camera JPEG | Developed -->
+                <div class="gc-control-row">
+                  <span class="gc-control-label">Picture</span>
+                  <div class="gc-view-pills" role="group" aria-label="Picture source">
+                    <button type="button" class="gc-seg-btn is-active" id="btn-pic-jpeg" onclick="setPictureMode('jpeg')">Camera JPEG</button>
+                    <button type="button" class="gc-seg-btn" id="btn-pic-dev" onclick="setPictureMode('developed')">Developed</button>
+                  </div>
+                </div>
+
+                <!-- Compare: 1 | 2 | 4 -->
+                <div class="gc-control-row">
+                  <span class="gc-control-label">Compare (V)</span>
+                  <div class="gc-view-pills" role="group" aria-label="Compare layout">
+                    <button type="button" class="gc-seg-btn is-active" id="btn-cmp-1" onclick="setCompareCount(1)">1</button>
+                    <button type="button" class="gc-seg-btn" id="btn-cmp-2" onclick="setCompareCount(2)">2</button>
+                    <button type="button" class="gc-seg-btn" id="btn-cmp-4" onclick="setCompareCount(4)">4</button>
+                  </div>
+                </div>
+
+                <!-- Focus Inspection -->
+                <div class="gc-control-row">
+                  <span class="gc-control-label">Focus</span>
+                  <div class="gc-chip-row">
+                    <button type="button" class="gc-btn" id="btn-zoom-1" onclick="toggleZoom(1)">1:1 (Space)</button>
+                    <button type="button" class="gc-btn" id="btn-zoom-3" onclick="toggleZoom(3)">3:1 (Z)</button>
+                    <button type="button" class="gc-btn" id="btn-peaking" onclick="togglePeaking()">Peaking (Shift+J)</button>
+                  </div>
+                </div>
+
+                <!-- Rating & Flag -->
+                <div class="gc-control-row">
+                  <span class="gc-control-label">Stars (0–5)</span>
+                  <div class="gc-star-row" role="group" aria-label="Star rating">
+                    <button type="button" class="gc-star-btn" onclick="setRating(0)" title="Clear rating (0)">0</button>
+                    <button type="button" class="gc-star-btn" id="star-btn-1" onclick="setRating(1)">★</button>
+                    <button type="button" class="gc-star-btn" id="star-btn-2" onclick="setRating(2)">★</button>
+                    <button type="button" class="gc-star-btn" id="star-btn-3" onclick="setRating(3)">★</button>
+                    <button type="button" class="gc-star-btn" id="star-btn-4" onclick="setRating(4)">★</button>
+                    <button type="button" class="gc-star-btn" id="star-btn-5" onclick="setRating(5)">★</button>
+                  </div>
+                </div>
+
+                <div class="gc-control-row">
+                  <span class="gc-control-label">Flag</span>
+                  <div class="gc-chip-row">
+                    <button type="button" class="gc-btn" id="btn-flag-pick" onclick="setFlag('pick')">Pick (P)</button>
+                    <button type="button" class="gc-btn" id="btn-flag-none" onclick="setFlag('none')">Unflag (U)</button>
+                    <button type="button" class="gc-btn danger" id="btn-flag-reject" onclick="setFlag('reject')">Reject (X)</button>
+                  </div>
+                </div>
+
+                <!-- Color Labels -->
+                <div class="gc-control-row">
+                  <span class="gc-control-label">Label (6–9)</span>
+                  <div class="gc-swatch-row" role="group" aria-label="Color labels">
+                    <button type="button" class="gc-swatch red" id="swatch-red" onclick="toggleLabel('red')" aria-label="Red label (6)" title="Red (6)"></button>
+                    <button type="button" class="gc-swatch yellow" id="swatch-yellow" onclick="toggleLabel('yellow')" aria-label="Yellow label (7)" title="Yellow (7)"></button>
+                    <button type="button" class="gc-swatch green" id="swatch-green" onclick="toggleLabel('green')" aria-label="Green label (8)" title="Green (8)"></button>
+                    <button type="button" class="gc-swatch blue" id="swatch-blue" onclick="toggleLabel('blue')" aria-label="Blue label (9)" title="Blue (9)"></button>
+                    <button type="button" class="gc-swatch purple" id="swatch-purple" onclick="toggleLabel('purple')" aria-label="Purple label" title="Purple"></button>
+                  </div>
+                </div>
+
+                <!-- Turn -->
+                <div class="gc-control-row">
+                  <span class="gc-control-label">Turn</span>
+                  <div class="gc-chip-row">
+                    <button type="button" class="gc-btn" onclick="turnFrame(-1)">Left [</button>
+                    <button type="button" class="gc-btn" onclick="turnFrame(1)">Right ]</button>
+                  </div>
+                </div>
+
+                <!-- Move On Switch -->
+                <div class="gc-switch-row" onclick="toggleMoveOn()">
+                  <span class="gc-switch-text">Move on after a rating, flag or label</span>
+                  <button type="button" class="gc-switch" id="switch-move-on" role="switch" aria-checked="false" aria-label="Move on after a rating, flag or label"></button>
+                </div>
+
+                <!-- Show Filters -->
+                <div class="gc-filter-group">
+                  <div class="gc-control-row">
+                    <span class="gc-control-label">Show (Ctrl+click chip to exclude)</span>
+                    <button type="button" class="gc-chip" onclick="clearFilters()">Reset</button>
+                  </div>
+                  <div class="gc-chip-row" id="filter-flag-chips">
+                    <button type="button" class="gc-chip" id="fchip-pick" onclick="handleFilterClick(event, 'flag', 'pick')">Pick (<span id="cnt-pick">0</span>)</button>
+                    <button type="button" class="gc-chip" id="fchip-reject" onclick="handleFilterClick(event, 'flag', 'reject')">Reject (<span id="cnt-reject">0</span>)</button>
+                    <button type="button" class="gc-chip" id="fchip-sharp" onclick="handleFilterClick(event, 'sharp', 'high')">focus&gt;0.6 (<span id="cnt-sharp">0</span>)</button>
+                    <button type="button" class="gc-chip" id="fchip-stars3" onclick="handleFilterClick(event, 'stars', 3)">3★+ (<span id="cnt-stars3">0</span>)</button>
+                  </div>
+                  <div class="gc-switch-row" onclick="toggleRejectFolderView()" id="row-reject-folder" style="display: none;">
+                    <span class="gc-switch-text" id="reject-folder-label">View rejects/ folder (0)</span>
+                    <button type="button" class="gc-switch" id="switch-reject-folder" role="switch" aria-checked="false" aria-label="Inspect rejects folder"></button>
+                  </div>
+                </div>
+
+                <!-- Rejects & Develop Footer -->
+                <div class="gc-control-row" style="padding-top: 0.25rem; border-top: var(--hairline);">
+                  <button type="button" class="gc-btn danger" id="btn-move-rejects" onclick="openRejectsSheet()">Move 1 reject…</button>
+                  <button type="button" class="gc-btn primary" onclick="setRightTab('develop')">Develop (D)</button>
+                </div>
+                <button type="button" class="gc-btn" id="btn-move-back" style="display: none; justify-content: center;" onclick="moveSelectedBack()">Move back to shoot folder</button>
+              </div>
+
+              <!-- METADATA Section -->
+              <div class="gc-section-box" id="metadata-section">
+                <div class="gc-section-title">
+                  <span>METADATA</span>
+                  <span style="font-size: 0.68rem;">.gcd + .xmp</span>
+                </div>
+                <div class="gc-field">
+                  <label for="meta-title-input">Title</label>
+                  <input type="text" id="meta-title-input" class="gc-input" placeholder="Add a title and press Enter…" onkeydown="handleTitleKey(event)" onblur="commitTitle()">
+                </div>
+                <div class="gc-field">
+                  <label for="meta-kw-input">Keywords</label>
+                  <input type="text" id="meta-kw-input" class="gc-input" placeholder="Type keyword + Enter or comma…" oninput="renderKeywordSuggestions()" onkeydown="handleKeywordKey(event)">
+                  <div class="gc-kw-chips" id="meta-kw-chips"></div>
+                  <div class="gc-kw-suggestions" id="meta-kw-suggestions"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Simulated Develop Tab Notice -->
+            <div class="gc-panel-body" id="gc-develop-panel-body" style="display: none;">
+              <div class="gc-section-box">
+                <div class="gc-section-title"><span>DEVELOP MODE</span></div>
+                <p style="font-size: 0.88rem; color: var(--on-surface-variant);">
+                  In greycard, pressing <kbd>D</kbd>, <kbd>Enter</kbd>, or clicking <strong>Develop</strong> switches from Cull to the editing sliders (Exposure, Tone Curve, Color Mixer, Grading, Lens, Sharpen, Noise, Lens Blur, Effects).
+                </p>
+                <p style="font-size: 0.88rem; color: var(--on-surface-variant);">
+                  Press <kbd>C</kbd> or click below to jump straight back to <strong>Cull</strong> without losing your place.
+                </p>
+                <button type="button" class="gc-btn primary" onclick="setRightTab('cull')">Return to Cull (C)</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Bottom Filmstrip -->
+        <div class="gc-filmstrip-wrap" id="gc-filmstrip-wrap">
+          <div class="gc-filmstrip-bar">
+            <span class="data-label" id="filmstrip-summary">Shoot Folder · 7 frames (1 stackable 3-frame burst)</span>
+            <div class="gc-chip-row">
+              <button type="button" class="gc-btn" id="btn-stack-bursts" onclick="toggleBurstStack()">Stack bursts (focus top)</button>
+              <button type="button" class="gc-btn" id="btn-expand-stack" style="display: none;" onclick="toggleStackExpand()">Open stack (S)</button>
+              <button type="button" class="gc-btn" id="btn-compare-stack" style="display: none;" onclick="compareBurstStack()">Compare stack</button>
+            </div>
+          </div>
+          <div class="gc-filmstrip" id="gc-filmstrip" role="listbox" aria-label="Filmstrip frames"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Complete Reference Table -->
+    <section class="section" aria-labelledby="shortcuts-heading">
+      <div class="section-header">
+        <h2 id="shortcuts-heading">Every key and control in Cull at a glance</h2>
+        <p class="section-intro">
+          Ratings, flags, and color labels share identical keys across Cull, the Loupe, and the Grid. Mouse side buttons step frames regardless of where your pointer rests.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Key / Control</th>
+              <th>Action in Cull</th>
+              <th>Scope &amp; Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-key"><kbd>C</kbd> / <kbd>D</kbd></td>
+              <td>Toggle between <strong>Cull</strong> and <strong>Develop</strong></td>
+              <td class="col-scope">Loupe &amp; Grid</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>1</kbd>–<kbd>5</kbd>, <kbd>0</kbd></td>
+              <td>Set 1–5 star rating, or clear rating</td>
+              <td class="col-scope">Auto-advances with Move on</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>P</kbd> / <kbd>X</kbd> / <kbd>U</kbd></td>
+              <td>Flag as <strong>Pick</strong>, <strong>Reject</strong>, or <strong>Unflag</strong></td>
+              <td class="col-scope">Saved in .gcd &amp; XMP (-1 reject)</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>6</kbd>, <kbd>7</kbd>, <kbd>8</kbd>, <kbd>9</kbd></td>
+              <td>Toggle Red, Yellow, Green, or Blue label</td>
+              <td class="col-scope">Tints grid &amp; strip cells</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>Space</kbd> / <kbd>Z</kbd></td>
+              <td>Zoom to <code>1:1</code> or <code>3:1</code> at the camera’s AF focus point</td>
+              <td class="col-scope">CR3, CR2, NEF, ARW, RAF, RW2, ORF, ORI</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>Shift+J</kbd></td>
+              <td>Toggle <strong>Focus peaking</strong> (green overlay on sharp edges)</td>
+              <td class="col-scope">0.15.0 stays clean if blurry</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>V</kbd></td>
+              <td>Cycle <strong>Compare</strong> <code>1 → 2 → 4</code> frames side by side</td>
+              <td class="col-scope">Camera JPEG mode only</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>[</kbd> / <kbd>]</kbd></td>
+              <td>Quarter-turn frame left or right (~1 ms matrix preview)</td>
+              <td class="col-scope">Updates .gcd &amp; XMP orientation</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd></td>
+              <td>Undo or redo session ratings, flags, and labels</td>
+              <td class="col-scope">Never touches develop edits</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>L</kbd></td>
+              <td>Open <strong>Lightbox</strong> (2–6 frames across, dark surround)</td>
+              <td class="col-scope">Honors active Show filter &amp; sort</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>Tab</kbd> / <kbd>F6</kbd>–<kbd>F8</kbd></td>
+              <td>Hide all panels, or filmstrip / left / right individually</td>
+              <td class="col-scope">Remembered per view</td>
+            </tr>
+            <tr>
+              <td class="col-key"><kbd>Ctrl</kbd>+Click Chip</td>
+              <td>Exclude a filter chip (e.g., hide all Rejects in one click)</td>
+              <td class="col-scope">Grid &amp; CULLING Show bar</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: Speeding Up the Culling Process -->
+    <section class="section" aria-labelledby="speed-heading">
+      <div class="section-header">
+        <h2 id="speed-heading">Seven ways to cut your culling time without missing keepers</h2>
+        <p class="section-intro">
+          The biggest bottleneck in raw culling is waiting for full-resolution demosaicing and sharpening on frames you are going to reject. greycard eliminates that wait—and lets you compound the speedup with bursts, focus scores, and single-keystroke navigation.
+        </p>
+      </div>
+
+      <!-- Grounded Latency Breakdown -->
+      <div class="panel latency-panel">
+        <span class="data-label">Documented greycard Operation Timing (45 MP Raw Reference)</span>
+        <div class="latency-bars">
+          <div class="latency-row">
+            <div class="latency-label-row">
+              <span class="latency-title">Quarter-turn preview in Cull (<kbd>[</kbd> / <kbd>]</kbd>)</span>
+              <span class="latency-val fast">~1 ms</span>
+            </div>
+            <div class="latency-track"><div class="latency-fill fast" style="width: 1%;"></div></div>
+            <span class="latency-note">Redraws the camera JPEG through an orientation matrix—no raw develop triggered.</span>
+          </div>
+
+          <div class="latency-row">
+            <div class="latency-label-row">
+              <span class="latency-title">Stepping frames in Cull (Camera JPEG mode)</span>
+              <span class="latency-val fast">&lt; 15 ms</span>
+            </div>
+            <div class="latency-track"><div class="latency-fill fast" style="width: 2.5%;"></div></div>
+            <span class="latency-note">12 neighboring JPEGs are decoded ahead on either side, or read from local cached previews over a NAS.</span>
+          </div>
+
+          <div class="latency-row">
+            <div class="latency-label-row">
+              <span class="latency-title">First camera JPEG stand-in when opening a 45 MP raw in Develop</span>
+              <span class="latency-val">~110 ms</span>
+            </div>
+            <div class="latency-track"><div class="latency-fill" style="width: 8%;"></div></div>
+            <span class="latency-note">Shown immediately while the GPU/CPU raw pipeline runs behind it.</span>
+          </div>
+
+          <div class="latency-row">
+            <div class="latency-label-row">
+              <span class="latency-title">Full 45 MP raw develop (with GPU CA correction &amp; sharpen)</span>
+              <span class="latency-val slow">1,660 ms (1.66 s)</span>
+            </div>
+            <div class="latency-track"><div class="latency-fill slow" style="width: 100%;"></div></div>
+            <span class="latency-note">Reserve this wait for your final Picks using <em>Picture: Developed</em> or Develop mode.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 Concrete Workflow Strategies -->
+      <div class="tips-grid">
+        <article class="tip-card">
+          <span class="tip-num">Strategy 01 · Input Cadence</span>
+          <h3>Turn on “Move on” for a one-keystroke first pass</h3>
+          <p>
+            Leave <strong>Picture</strong> on <em>Camera JPEG</em> and switch on <strong>Move on after a rating, flag or label</strong> in the <code>CULLING</code> box. Whenever one frame is selected, pressing <kbd>P</kbd>, <kbd>X</kbd>, or <kbd>1</kbd>–<kbd>5</kbd> saves the mark and steps straight to the next frame—cutting keystrokes in half.
+          </p>
+          <div class="tip-action">Best for: rapid first-pass Pick / Reject sweeps across large shoots</div>
+        </article>
+
+        <article class="tip-card">
+          <span class="tip-num">Strategy 02 · Burst Triage</span>
+          <h3>Run “Stack bursts” so the sharpest frame rises to the top</h3>
+          <p>
+            Every frame receives an automatic focus score. Right-click and choose <strong>Stack bursts</strong> to group frames shot within 2 seconds that look alike, placing the highest focus score on top—or filter immediately with <code>focus&gt;0.6</code> and sort by <strong>Focus</strong>.
+          </p>
+          <div class="tip-action">Best for: wildlife, sports, and multi-shot portrait sequences</div>
+        </article>
+
+        <article class="tip-card">
+          <span class="tip-num">Strategy 03 · Sharpness Verification</span>
+          <h3>Snap to the camera’s AF point with Space / Z and Shift+J</h3>
+          <p>
+            Stop dragging around 100% previews looking for eyes. Press <kbd>Space</kbd> (<code>1:1</code>) or <kbd>Z</kbd> (<code>3:1</code>) to center directly on the camera’s focus point, and turn on <kbd>Shift+J</kbd> focus peaking: in greycard 0.15.0, frames with nothing sharp stay visibly dark.
+          </p>
+          <div class="tip-action">Supported raws: CR3, CR2, NEF, ARW, RAF, RW2, ORF, ORI</div>
+        </article>
+
+        <article class="tip-card">
+          <span class="tip-num">Strategy 04 · Ergonomics &amp; Filtering</span>
+          <h3>Step with mouse side buttons and Ctrl+click Reject out</h3>
+          <p>
+            In Cull, your mouse’s Back and Forward buttons step frames no matter where the pointer sits—keeping your left hand planted on <kbd>1</kbd>–<kbd>5</kbd>, <kbd>P</kbd>, and <kbd>X</kbd>. Hold <kbd>Ctrl</kbd> (<kbd>Cmd</kbd> on Mac) and click the <strong>Reject</strong> chip to exclude rejects from view on the fly.
+          </p>
+          <div class="tip-action">Bonus: Ctrl+Z undoes an accidental mark and brings back hidden frames</div>
+        </article>
+
+        <article class="tip-card">
+          <span class="tip-num">Strategy 05 · Tie-Breaking &amp; Cohesion</span>
+          <h3>Separate Compare (V) from Lightbox (L)</h3>
+          <p>
+            Use <strong>Compare</strong> (<kbd>V</kbd>, 2-up or 4-up) in Camera JPEG mode—or <strong>Compare stack</strong> on a burst—to pick a single winner among near-identical expressions. Once narrowed, filter to <strong>Pick</strong> and press <kbd>L</kbd> to judge tonal flow across 2–6 frames per row in the distraction-free Lightbox.
+          </p>
+          <div class="tip-action">Wheel zoom in Compare centers independently under your pointer</div>
+        </article>
+
+        <article class="tip-card">
+          <span class="tip-num">Strategy 06 · Storage &amp; Display Area</span>
+          <h3>Keep RAW+JPEG paired and cull NAS folders from local previews</h3>
+          <p>
+            Leave RAW+JPEG pairing enabled (<code>+JPEG</code>) so one flag or rating covers both files. When shooting on a network drive, greycard caches local content-hashed previews so Cull runs without pulling raws over the wire. Press <kbd>Tab</kbd> to hide sidebars for full-screen judgment.
+          </p>
+          <div class="tip-action">Status line reads “the local preview” on offline or NAS roots</div>
+        </article>
+
+        <article class="tip-card">
+          <span class="tip-num">Strategy 07 · Clean Handoff</span>
+          <h3>Do a final “Developed” check, then sweep with Move rejects…</h3>
+          <p>
+            Only after filtering down to your picks, flip <strong>Picture</strong> to <em>Developed</em> to verify edits at full quality without slider clutter. Finish by clicking <strong>Move rejects…</strong> to relocate every <kbd>X</kbd>-flagged raw and its <code>.gcd</code>/<code>.xmp</code> sidecars—including rejected frames hidden inside stacks—into a <code>rejects</code> folder.
+          </p>
+          <div class="tip-action">Non-destructive: Move back reverses the move and clears the reject flag</div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <p>
+        <strong>Sources:</strong> Grounded in the greycard User Guide (<em>Culling and rating</em>, <em>User guide</em>) and greycard Changelog (releases <code>0.1.0</code> through <code>0.15.0</code>) at greycard.org.
+      </p>
+      <p>
+        The interactive Cull simulator renders synthetic procedural scenes on HTML5 canvas to demonstrate greycard’s workspace layout, focus-point zoom, focus peaking, stack bursts, filters, and non-destructive reject moves.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    // Shoot data (template literals for safe string handling)
+    const INITIAL_FRAMES = [
+      {
+        id: '0416',
+        filename: `IMG_0416.CR3 +JPEG`,
+        title: `North Head Light`,
+        camera: `Canon EOS R5 · RF 24-70mm F2.8L`,
+        exposure: `35mm · f/5.6 · 1/250s · ISO 100`,
+        focusScore: 0.91,
+        afPoint: { x: 0.64, y: 0.38 },
+        rating: 4,
+        flag: 'pick',
+        label: 'green',
+        turn: 0,
+        hasEdit: true,
+        burstGroup: null,
+        inRejectsFolder: false,
+        keywords: [`lighthouse`, `coast`, `dusk`],
+        scene: 'lighthouse'
+      },
+      {
+        id: '0417',
+        filename: `IMG_0417.CR3 +JPEG`,
+        title: ``,
+        camera: `Canon EOS R5 · RF 50mm F1.2L`,
+        exposure: `50mm · f/1.4 · 1/800s · ISO 200`,
+        focusScore: 0.89,
+        afPoint: { x: 0.48, y: 0.35 },
+        rating: 0,
+        flag: 'none',
+        label: 'none',
+        turn: 0,
+        hasEdit: false,
+        burstGroup: null,
+        inRejectsFolder: false,
+        keywords: [`portrait`, `window-light`],
+        scene: 'portrait-sharp'
+      },
+      {
+        id: '0418',
+        filename: `IMG_0418.CR3 +JPEG`,
+        title: ``,
+        camera: `Canon EOS R5 · RF 50mm F1.2L`,
+        exposure: `50mm · f/1.4 · 1/800s · ISO 200`,
+        focusScore: 0.21,
+        afPoint: { x: 0.48, y: 0.35 },
+        rating: 0,
+        flag: 'none',
+        label: 'none',
+        turn: 0,
+        hasEdit: false,
+        burstGroup: null,
+        inRejectsFolder: false,
+        keywords: [`portrait`, `window-light`],
+        scene: 'portrait-soft'
+      },
+      {
+        id: '0419',
+        filename: `IMG_0419.CR3 +JPEG`,
+        title: ``,
+        camera: `Canon EOS R5 · RF 100-500mm`,
+        exposure: `400mm · f/6.3 · 1/3200s · ISO 800`,
+        focusScore: 0.62,
+        afPoint: { x: 0.38, y: 0.43 },
+        rating: 0,
+        flag: 'none',
+        label: 'none',
+        turn: 0,
+        hasEdit: false,
+        burstGroup: 'tern-burst',
+        inRejectsFolder: false,
+        keywords: [`wildlife`, `burst`],
+        scene: 'bird-1'
+      },
+      {
+        id: '0420',
+        filename: `IMG_0420.CR3 +JPEG`,
+        title: ``,
+        camera: `Canon EOS R5 · RF 100-500mm`,
+        exposure: `400mm · f/6.3 · 1/3200s · ISO 800`,
+        focusScore: 0.94,
+        afPoint: { x: 0.50, y: 0.40 },
+        rating: 0,
+        flag: 'none',
+        label: 'none',
+        turn: 0,
+        hasEdit: false,
+        burstGroup: 'tern-burst',
+        inRejectsFolder: false,
+        keywords: [`wildlife`, `burst`],
+        scene: 'bird-2'
+      },
+      {
+        id: '0421',
+        filename: `IMG_0421.CR3 +JPEG`,
+        title: ``,
+        camera: `Canon EOS R5 · RF 100-500mm`,
+        exposure: `400mm · f/6.3 · 1/3200s · ISO 800`,
+        focusScore: 0.48,
+        afPoint: { x: 0.62, y: 0.45 },
+        rating: 0,
+        flag: 'reject',
+        label: 'red',
+        turn: 0,
+        hasEdit: false,
+        burstGroup: 'tern-burst',
+        inRejectsFolder: false,
+        keywords: [`wildlife`, `burst`],
+        scene: 'bird-3'
+      },
+      {
+        id: '0422',
+        filename: `IMG_0422.RAF`,
+        title: ``,
+        camera: `Fujifilm X-T5 · XF 16-55mm F2.8`,
+        exposure: `16mm · f/8.0 · 1/125s · ISO 160`,
+        focusScore: 0.86,
+        afPoint: { x: 0.50, y: 0.50 },
+        rating: 3,
+        flag: 'none',
+        label: 'yellow',
+        turn: 3,
+        hasEdit: false,
+        burstGroup: null,
+        inRejectsFolder: false,
+        keywords: [`architecture`],
+        scene: 'atrium'
+      }
+    ];
+
+    const VOCAB_KEYWORDS = [
+      `lighthouse`, `coast`, `dusk`, `portrait`, `window-light`,
+      `wildlife`, `burst`, `architecture`, `golden-hour`, `backlit`, `sharp`
+    ];
+
+    let state = {};
+    let toastTimer = null;
+
+    function cloneInitialFrames() {
+      return INITIAL_FRAMES.map(function(f) {
+        return {
+          id: f.id,
+          filename: f.filename,
+          title: f.title,
+          camera: f.camera,
+          exposure: f.exposure,
+          focusScore: f.focusScore,
+          afPoint: { x: f.afPoint.x, y: f.afPoint.y },
+          rating: f.rating,
+          flag: f.flag,
+          label: f.label,
+          turn: f.turn,
+          hasEdit: f.hasEdit,
+          burstGroup: f.burstGroup,
+          inRejectsFolder: f.inRejectsFolder,
+          keywords: f.keywords.slice(),
+          scene: f.scene
+        };
+      });
+    }
+
+    function initState() {
+      state = {
+        frames: cloneInitialFrames(),
+        selectedId: '0416',
+        stageMode: 'loupe',      // 'loupe' | 'lightbox'
+        rightTab: 'cull',        // 'cull' | 'develop'
+        pictureMode: 'jpeg',     // 'jpeg' | 'developed'
+        compareCount: 1,         // 1 | 2 | 4
+        zoomFactor: 0,           // 0 (fit) | 1 (1:1) | 3 (3:1)
+        peaking: false,
+        moveOn: false,
+        panelsHidden: false,
+        filmstripVisible: true,
+        burstsStacked: false,
+        stackExpanded: false,
+        comparingStack: false,
+        viewRejectsFolder: false,
+        filters: {
+          flag: null,            // 'pick' | 'reject' | null
+          flagExclude: null,     // 'pick' | 'reject' | null
+          sharpOnly: false,
+          sharpExclude: false,
+          minStars3: false,
+          minStars3Exclude: false
+        },
+        undoStack: []
+      };
+    }
+
+    function getFrameById(id) {
+      return state.frames.find(function(f) { return f.id === id; }) || null;
+    }
+
+    function isBurstTop(frame) {
+      if (!state.burstsStacked || state.stackExpanded || state.comparingStack) return true;
+      if (!frame.burstGroup) return true;
+      const members = state.frames.filter(function(f) {
+        return f.burstGroup === frame.burstGroup && f.inRejectsFolder === state.viewRejectsFolder;
+      });
+      if (members.length <= 1) return true;
+      let top = members[0];
+      members.forEach(function(m) {
+        if (m.focusScore > top.focusScore) top = m;
+      });
+      return frame.id === top.id;
+    }
+
+    function getBurstMembers(group) {
+      return state.frames.filter(function(f) {
+        return f.burstGroup === group && f.inRejectsFolder === state.viewRejectsFolder;
+      });
+    }
+
+    function getVisibleFrames() {
+      return state.frames.filter(function(f) {
+        if (f.inRejectsFolder !== state.viewRejectsFolder) return false;
+        if (state.comparingStack && f.burstGroup !== 'tern-burst') return false;
+        if (!isBurstTop(f)) return false;
+
+        if (state.filters.flag && f.flag !== state.filters.flag) return false;
+        if (state.filters.flagExclude && f.flag === state.filters.flagExclude) return false;
+        if (state.filters.sharpOnly && f.focusScore <= 0.6) return false;
+        if (state.filters.sharpExclude && f.focusScore > 0.6) return false;
+        if (state.filters.minStars3 && f.rating < 3) return false;
+        if (state.filters.minStars3Exclude && f.rating >= 3) return false;
+
+        return true;
+      });
+    }
+
+    function ensureValidSelection() {
+      const visible = getVisibleFrames();
+      if (visible.length === 0) {
+        state.selectedId = null;
+        return;
+      }
+      const stillVisible = visible.some(function(f) { return f.id === state.selectedId; });
+      if (!stillVisible) {
+        state.selectedId = visible[0].id;
+      }
+    }
+
+    // Scene renderer for photographic canvas simulation
+    function drawSceneToCanvas(canvas, frame, opts) {
+      if (!canvas || !frame) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const isDev = opts && opts.developed;
+      const zoom = (opts && opts.zoom) || 0;
+      const peaking = (opts && opts.peaking) || false;
+      const showAfBox = (opts && opts.showAfBox) || false;
+
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+
+      // Fill dark neutral canvas
+      ctx.fillStyle = '#0e1417';
+      ctx.fillRect(0, 0, w, h);
+
+      // Apply orientation turn & zoom transform
+      ctx.translate(w / 2, h / 2);
+
+      if (zoom > 0) {
+        const scale = zoom === 1 ? 2.2 : 3.4;
+        const afX = (frame.afPoint.x - 0.5) * w;
+        const afY = (frame.afPoint.y - 0.5) * h;
+        ctx.scale(scale, scale);
+        ctx.translate(-afX * 0.72, -afY * 0.72);
+      }
+
+      const angle = (frame.turn % 4) * (Math.PI / 2);
+      if (angle !== 0) {
+        ctx.rotate(angle);
+        if (frame.turn % 2 === 1) {
+          ctx.scale(0.68, 0.68);
+        }
+      }
+
+      ctx.translate(-w / 2, -h / 2);
+
+      // Soft focus filter for out-of-focus shot
+      if (frame.scene === 'portrait-soft') {
+        ctx.filter = 'blur(4px)';
+      } else if (frame.scene === 'bird-3') {
+        ctx.filter = 'blur(2.2px)';
+      } else if (frame.scene === 'bird-1') {
+        ctx.filter = 'blur(0.8px)';
+      } else if (isDev) {
+        ctx.filter = 'contrast(1.12) saturate(1.16) brightness(1.04)';
+      } else if (frame.hasEdit) {
+        ctx.filter = 'contrast(1.07) saturate(1.08)';
+      } else {
+        ctx.filter = 'none';
+      }
+
+      // Draw each distinct scene
+      if (frame.scene === 'lighthouse') {
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+        sky.addColorStop(0, isDev ? '#132a3a' : '#1a2f3d');
+        sky.addColorStop(0.65, isDev ? '#325a6e' : '#2c4c5c');
+        sky.addColorStop(1, isDev ? '#d68a5c' : '#b57b5b');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h * 0.68);
+
+        // Sea
+        const sea = ctx.createLinearGradient(0, h * 0.68, 0, h);
+        sea.addColorStop(0, '#18303b');
+        sea.addColorStop(1, '#0c181e');
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, h * 0.68, w, h * 0.32);
+
+        // Headland silhouette
+        ctx.fillStyle = '#121b20';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.42, h * 0.68);
+        ctx.lineTo(w * 0.56, h * 0.56);
+        ctx.lineTo(w * 0.78, h * 0.58);
+        ctx.lineTo(w, h * 0.68);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lighthouse tower
+        ctx.fillStyle = '#e7edf0';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.615, h * 0.58);
+        ctx.lineTo(w * 0.625, h * 0.36);
+        ctx.lineTo(w * 0.655, h * 0.36);
+        ctx.lineTo(w * 0.665, h * 0.58);
+        ctx.closePath();
+        ctx.fill();
+
+        // Red band
+        ctx.fillStyle = '#cf5c53';
+        ctx.fillRect(w * 0.621, h * 0.43, w * 0.038, h * 0.045);
+
+        // Lantern room & light beam
+        ctx.fillStyle = '#1c262b';
+        ctx.fillRect(w * 0.626, h * 0.32, w * 0.028, h * 0.04);
+        ctx.fillStyle = 'rgba(244, 214, 134, 0.9)';
+        ctx.beginPath();
+        ctx.arc(w * 0.64, h * 0.34, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        const beam = ctx.createLinearGradient(w * 0.64, h * 0.34, w * 0.15, h * 0.22);
+        beam.addColorStop(0, 'rgba(244, 214, 134, 0.32)');
+        beam.addColorStop(1, 'rgba(244, 214, 134, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.64, h * 0.34);
+        ctx.lineTo(w * 0.12, h * 0.16);
+        ctx.lineTo(w * 0.12, h * 0.32);
+        ctx.closePath();
+        ctx.fill();
+
+        // Water shimmer lines
+        ctx.strokeStyle = 'rgba(220, 180, 130, 0.35)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 8; i++) {
+          const y = h * (0.72 + i * 0.03);
+          ctx.beginPath();
+          ctx.moveTo(w * (0.58 - i * 0.015), y);
+          ctx.lineTo(w * (0.70 + i * 0.015), y);
+          ctx.stroke();
+        }
+      } else if (frame.scene === 'portrait-sharp' || frame.scene === 'portrait-soft') {
+        // Warm studio / window light portrait
+        const bg = ctx.createRadialGradient(w * 0.35, h * 0.35, 30, w * 0.5, h * 0.5, w * 0.75);
+        bg.addColorStop(0, '#36464e');
+        bg.addColorStop(1, '#121a1e');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Window mullion light bars in background
+        ctx.fillStyle = 'rgba(180, 215, 226, 0.11)';
+        ctx.fillRect(w * 0.08, h * 0.08, w * 0.16, h * 0.84);
+        ctx.fillRect(w * 0.26, h * 0.08, w * 0.12, h * 0.84);
+
+        // Shoulders & coat
+        ctx.fillStyle = '#202b30';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.52, h * 0.96, w * 0.24, h * 0.28, 0, Math.PI, 0);
+        ctx.fill();
+
+        // Hair back
+        ctx.fillStyle = '#1d1614';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.52, h * 0.43, w * 0.145, h * 0.21, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Face
+        const skin = ctx.createLinearGradient(w * 0.42, h * 0.26, w * 0.62, h * 0.56);
+        skin.addColorStop(0, '#dfb89d');
+        skin.addColorStop(1, '#b6876c');
+        ctx.fillStyle = skin;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.52, h * 0.42, w * 0.105, h * 0.145, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eyes & crisp catchlight
+        const eyeY = h * 0.37;
+        [0.475, 0.565].forEach(function(ex) {
+          ctx.fillStyle = '#f1f4f5';
+          ctx.beginPath();
+          ctx.ellipse(w * ex, eyeY, w * 0.019, h * 0.013, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#2c3d3f';
+          ctx.beginPath();
+          ctx.arc(w * ex, eyeY, h * 0.011, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#0c1012';
+          ctx.beginPath();
+          ctx.arc(w * ex, eyeY, h * 0.0055, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Catchlight
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(w * ex - 2, eyeY - 2, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Eyelash arc
+          ctx.strokeStyle = '#191412';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(w * ex, eyeY + 2, w * 0.02, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        });
+
+        // Eyebrows & mouth
+        ctx.strokeStyle = '#2b201b';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.45, h * 0.335);
+        ctx.quadraticCurveTo(w * 0.475, h * 0.322, w * 0.50, h * 0.336);
+        ctx.moveTo(w * 0.54, h * 0.336);
+        ctx.quadraticCurveTo(w * 0.565, h * 0.322, w * 0.59, h * 0.335);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#8e5a4d';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.495, h * 0.495);
+        ctx.quadraticCurveTo(w * 0.52, h * 0.506, w * 0.545, h * 0.495);
+        ctx.stroke();
+
+        // Hair strands for crisp edge texture
+        ctx.strokeStyle = '#332520';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 12; i++) {
+          ctx.beginPath();
+          ctx.moveTo(w * (0.41 + i * 0.018), h * 0.25);
+          ctx.quadraticCurveTo(w * (0.39 + i * 0.02), h * 0.38, w * (0.40 + i * 0.02), h * 0.56);
+          ctx.stroke();
+        }
+      } else if (frame.scene.startsWith('bird-')) {
+        // Tern in flight burst over open ocean
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+        sky.addColorStop(0, '#2b4a57');
+        sky.addColorStop(1, '#587d8a');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h * 0.72);
+
+        ctx.fillStyle = '#17313b';
+        ctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+        // Position & wingbeat varies across burst 1, 2, 3
+        const bx = frame.afPoint.x * w;
+        const by = frame.afPoint.y * h;
+        const wingOffset = frame.scene === 'bird-1' ? -24 : (frame.scene === 'bird-2' ? -44 : 26);
+
+        // Body
+        ctx.fillStyle = '#eef4f6';
+        ctx.beginPath();
+        ctx.ellipse(bx, by, 44, 14, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wings
+        ctx.fillStyle = '#cad8de';
+        ctx.beginPath();
+        ctx.moveTo(bx - 12, by - 4);
+        ctx.quadraticCurveTo(bx - 52, by + wingOffset - 22, bx - 108, by + wingOffset);
+        ctx.lineTo(bx - 42, by + 6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(bx + 12, by - 4);
+        ctx.quadraticCurveTo(bx + 54, by + wingOffset - 22, bx + 114, by + wingOffset - 6);
+        ctx.lineTo(bx + 44, by + 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Black cap & crisp beak
+        ctx.fillStyle = '#161b1e';
+        ctx.beginPath();
+        ctx.arc(bx + 38, by - 6, 10, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#e06743';
+        ctx.beginPath();
+        ctx.moveTo(bx + 47, by - 6);
+        ctx.lineTo(bx + 70, by - 2);
+        ctx.lineTo(bx + 47, by + 1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Feather ribs (sharp on bird-2)
+        ctx.strokeStyle = '#738992';
+        ctx.lineWidth = 1.2;
+        for (let k = 0; k < 7; k++) {
+          ctx.beginPath();
+          ctx.moveTo(bx + 20 + k * 11, by + wingOffset * 0.4);
+          ctx.lineTo(bx + 24 + k * 12, by + wingOffset * 0.75);
+          ctx.stroke();
+        }
+      } else if (frame.scene === 'atrium') {
+        // Architectural timber & skylight atrium
+        ctx.fillStyle = '#1a2326';
+        ctx.fillRect(0, 0, w, h);
+
+        // Skylight glow
+        ctx.fillStyle = '#92b6c2';
+        ctx.fillRect(w * 0.22, h * 0.08, w * 0.56, h * 0.34);
+
+        // Perspective rafters
+        ctx.strokeStyle = '#b98957';
+        ctx.lineWidth = 7;
+        for (let i = 0; i <= 6; i++) {
+          const xTop = w * (0.22 + i * (0.56 / 6));
+          const xBot = w * (0.04 + i * (0.92 / 6));
+          ctx.beginPath();
+          ctx.moveTo(xTop, h * 0.08);
+          ctx.lineTo(xBot, h * 0.92);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#735334';
+        ctx.lineWidth = 5;
+        for (let r = 1; r <= 4; r++) {
+          const y = h * (0.14 + r * 0.16);
+          ctx.beginPath();
+          ctx.moveTo(w * 0.12, y);
+          ctx.lineTo(w * 0.88, y);
+          ctx.stroke();
+        }
+      }
+
+      ctx.filter = 'none';
+
+      // Focus Peaking (Shift+J) — runs real edge gradient check on rendered pixels!
+      if (peaking) {
+        ctx.restore();
+        applyRealFocusPeaking(ctx, w, h, frame);
+        ctx.save();
+      }
+
+      // Subtle AF Point indicator when zoomed or inspected
+      if (showAfBox && !peaking) {
+        const ax = frame.afPoint.x * w;
+        const ay = frame.afPoint.y * h;
+        ctx.strokeStyle = 'rgba(99, 199, 214, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(ax - 16, ay - 16, 32, 32);
+      }
+
+      ctx.restore();
+    }
+
+    // Real pixel-contrast edge detector so soft-focus frames stay clean (greycard 0.15.0 floor)
+    function applyRealFocusPeaking(ctx, w, h, frame) {
+      const img = ctx.getImageData(0, 0, w, h);
+      const data = img.data;
+      const out = ctx.createImageData(w, h);
+      const dst = out.data;
+      // Copy original pixels
+      for (let i = 0; i < data.length; i++) dst[i] = data[i];
+
+      // Threshold floor: prevents painting blurred parts on out-of-focus frames
+      const threshold = 42;
+      for (let y = 2; y < h - 2; y += 2) {
+        for (let x = 2; x < w - 2; x += 2) {
+          const idx = (y * w + x) * 4;
+          const idxR = (y * w + (x + 2)) * 4;
+          const idxD = ((y + 2) * w + x) * 4;
+          const lum = data[idx] * 0.3 + data[idx + 1] * 0.59 + data[idx + 2] * 0.11;
+          const lumR = data[idxR] * 0.3 + data[idxR + 1] * 0.59 + data[idxR + 2] * 0.11;
+          const lumD = data[idxD] * 0.3 + data[idxD + 1] * 0.59 + data[idxD + 2] * 0.11;
+          const grad = Math.abs(lum - lumR) + Math.abs(lum - lumD);
+          if (grad > threshold && frame.focusScore > 0.35) {
+            for (let dy = 0; dy < 2; dy++) {
+              for (let dx = 0; dx < 2; dx++) {
+                const p = ((y + dy) * w + (x + dx)) * 4;
+                dst[p] = 135;
+                dst[p + 1] = 230;
+                dst[p + 2] = 155;
+                dst[p + 3] = 255;
+              }
+            }
+          }
+        }
+      }
+      ctx.putImageData(out, 0, 0);
+    }
+
+    // Toast feedback
+    function showToast(message) {
+      const el = document.getElementById('gc-word-toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('is-visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        el.classList.remove('is-visible');
+      }, 1700);
+    }
+
+    // Record session mark undo (does not touch edits)
+    function pushUndo(frame) {
+      state.undoStack.push({
+        id: frame.id,
+        rating: frame.rating,
+        flag: frame.flag,
+        label: frame.label
+      });
+      if (state.undoStack.length > 40) state.undoStack.shift();
+    }
+
+    function undoMark() {
+      if (state.undoStack.length === 0) {
+        showToast(`Nothing to undo`);
+        return;
+      }
+      const prev = state.undoStack.pop();
+      const frame = getFrameById(prev.id);
+      if (!frame) return;
+      frame.rating = prev.rating;
+      frame.flag = prev.flag;
+      frame.label = prev.label;
+      state.selectedId = frame.id;
+      showToast(`Undid mark on ` + frame.id);
+      renderAll();
+    }
+
+    function maybeAdvance() {
+      if (!state.moveOn) return;
+      const visible = getVisibleFrames();
+      if (visible.length <= 1) return;
+      const idx = visible.findIndex(function(f) { return f.id === state.selectedId; });
+      if (idx >= 0 && idx < visible.length - 1) {
+        state.selectedId = visible[idx + 1].id;
+      }
+    }
+
+    function setRating(stars) {
+      const frame = getFrameById(state.selectedId);
+      if (!frame) return;
+      pushUndo(frame);
+      frame.rating = stars;
+      const msg = stars === 0 ? `No stars` : (stars === 1 ? `1 star` : stars + ` stars`);
+      maybeAdvance();
+      ensureValidSelection();
+      const hiddenNote = getFrameById(frame.id) && !getVisibleFrames().some(function(v) { return v.id === frame.id; }) ? `; hidden by filter` : ``;
+      showToast(msg + hiddenNote);
+      renderAll();
+    }
+
+    function setFlag(flagVal) {
+      const frame = getFrameById(state.selectedId);
+      if (!frame) return;
+      pushUndo(frame);
+      frame.flag = flagVal;
+      const msg = flagVal === 'pick' ? `Picked` : (flagVal === 'reject' ? `Rejected` : `Unflagged`);
+      maybeAdvance();
+      ensureValidSelection();
+      const hiddenNote = !getVisibleFrames().some(function(v) { return v.id === frame.id; }) ? `; hidden by filter` : ``;
+      showToast(msg + hiddenNote);
+      renderAll();
+    }
+
+    function toggleLabel(color) {
+      const frame = getFrameById(state.selectedId);
+      if (!frame) return;
+      pushUndo(frame);
+      frame.label = frame.label === color ? 'none' : color;
+      const pretty = frame.label === 'none' ? `Label cleared` : color.charAt(0).toUpperCase() + color.slice(1) + ` label`;
+      maybeAdvance();
+      ensureValidSelection();
+      showToast(pretty);
+      renderAll();
+    }
+
+    function turnFrame(dir) {
+      const frame = getFrameById(state.selectedId);
+      if (!frame) return;
+      frame.turn = (frame.turn + dir + 4) % 4;
+      showToast(dir < 0 ? `Turned left (~1 ms)` : `Turned right (~1 ms)`);
+      renderAll();
+    }
+
+    function stepFrame(delta) {
+      const visible = getVisibleFrames();
+      if (visible.length === 0) return;
+      const idx = visible.findIndex(function(f) { return f.id === state.selectedId; });
+      const nextIdx = Math.max(0, Math.min(visible.length - 1, idx + delta));
+      state.selectedId = visible[nextIdx].id;
+      renderAll();
+    }
+
+    function selectFrame(id) {
+      state.selectedId = id;
+      renderAll();
+    }
+
+    function setPictureMode(mode) {
+      state.pictureMode = mode;
+      if (mode === 'developed' && state.compareCount > 1) {
+        state.compareCount = 1;
+        state.comparingStack = false;
+      }
+      showToast(mode === 'developed' ? `Picture: Developed` : `Picture: Camera JPEG`);
+      renderAll();
+    }
+
+    function setCompareCount(count) {
+      if (state.pictureMode === 'developed' && count > 1) {
+        showToast(`Switch to Camera JPEG to compare`);
+        return;
+      }
+      state.compareCount = count;
+      state.stageMode = 'loupe';
+      if (count === 1) state.comparingStack = false;
+      renderAll();
+    }
+
+    function cycleCompare() {
+      if (state.pictureMode === 'developed') {
+        showToast(`Compare is Camera JPEG only`);
+        return;
+      }
+      const next = state.compareCount === 1 ? 2 : (state.compareCount === 2 ? 4 : 1);
+      setCompareCount(next);
+    }
+
+    function toggleZoom(level) {
+      state.zoomFactor = state.zoomFactor === level ? 0 : level;
+      if (state.zoomFactor > 0) {
+        showToast(state.zoomFactor + `:1 at camera AF point`);
+      } else {
+        showToast(`Fit to viewport`);
+      }
+      renderAll();
+    }
+
+    function togglePeaking() {
+      state.peaking = !state.peaking;
+      showToast(state.peaking ? `Focus peaking on` : `Focus peaking off`);
+      renderAll();
+    }
+
+    function toggleMoveOn() {
+      state.moveOn = !state.moveOn;
+      showToast(state.moveOn ? `Move on enabled` : `Move on disabled`);
+      renderAll();
+    }
+
+    function togglePanelsHidden() {
+      state.panelsHidden = !state.panelsHidden;
+      renderAll();
+    }
+
+    function toggleFilmstrip() {
+      state.filmstripVisible = !state.filmstripVisible;
+      renderAll();
+    }
+
+    function setStageMode(mode) {
+      state.stageMode = mode;
+      if (mode === 'lightbox') {
+        showToast(`Lightbox (2–6 across, dark surround)`);
+      }
+      renderAll();
+    }
+
+    function setRightTab(tab) {
+      state.rightTab = tab;
+      renderAll();
+    }
+
+    function focusMetadata() {
+      if (state.panelsHidden) state.panelsHidden = false;
+      state.rightTab = 'cull';
+      renderAll();
+      const input = document.getElementById('meta-title-input');
+      if (input) input.focus();
+    }
+
+    // Filters (including Ctrl/Cmd+click exclude)
+    function handleFilterClick(ev, group, val) {
+      const isExclude = ev.ctrlKey || ev.metaKey;
+      if (group === 'flag') {
+        if (isExclude) {
+          state.filters.flag = null;
+          state.filters.flagExclude = state.filters.flagExclude === val ? null : val;
+        } else {
+          state.filters.flagExclude = null;
+          state.filters.flag = state.filters.flag === val ? null : val;
+        }
+      } else if (group === 'sharp') {
+        if (isExclude) {
+          state.filters.sharpOnly = false;
+          state.filters.sharpExclude = !state.filters.sharpExclude;
+        } else {
+          state.filters.sharpExclude = false;
+          state.filters.sharpOnly = !state.filters.sharpOnly;
+        }
+      } else if (group === 'stars') {
+        if (isExclude) {
+          state.filters.minStars3 = false;
+          state.filters.minStars3Exclude = !state.filters.minStars3Exclude;
+        } else {
+          state.filters.minStars3Exclude = false;
+          state.filters.minStars3 = !state.filters.minStars3;
+        }
+      }
+      ensureValidSelection();
+      renderAll();
+    }
+
+    function clearFilters() {
+      state.filters = {
+        flag: null,
+        flagExclude: null,
+        sharpOnly: false,
+        sharpExclude: false,
+        minStars3: false,
+        minStars3Exclude: false
+      };
+      ensureValidSelection();
+      renderAll();
+    }
+
+    // Stacks
+    function toggleBurstStack() {
+      state.burstsStacked = !state.burstsStacked;
+      state.stackExpanded = false;
+      state.comparingStack = false;
+      if (state.burstsStacked) {
+        const members = getBurstMembers('tern-burst');
+        if (members.length > 1) {
+          let top = members[0];
+          members.forEach(function(m) { if (m.focusScore > top.focusScore) top = m; });
+          state.selectedId = top.id;
+          showToast(`Stacked 3-frame burst (0420 sharpest on top)`);
+        }
+      } else {
+        showToast(`Burst unstacked`);
+      }
+      ensureValidSelection();
+      renderAll();
+    }
+
+    function toggleStackExpand() {
+      if (!state.burstsStacked) return;
+      state.stackExpanded = !state.stackExpanded;
+      showToast(state.stackExpanded ? `Stack opened` : `Stack closed`);
+      ensureValidSelection();
+      renderAll();
+    }
+
+    function compareBurstStack() {
+      if (state.pictureMode === 'developed') {
+        state.pictureMode = 'jpeg';
+      }
+      state.burstsStacked = true;
+      state.stackExpanded = true;
+      state.comparingStack = true;
+      state.compareCount = 4;
+      state.stageMode = 'loupe';
+      showToast(`Compare stack (3 up)`);
+      ensureValidSelection();
+      renderAll();
+    }
+
+    // Rejects Folder Flow
+    function getShootRejects() {
+      return state.frames.filter(function(f) {
+        return !f.inRejectsFolder && f.flag === 'reject';
+      });
+    }
+
+    function getMovedRejects() {
+      return state.frames.filter(function(f) { return f.inRejectsFolder; });
+    }
+
+    function openRejectsSheet() {
+      const rejects = getShootRejects();
+      if (rejects.length === 0) return;
+      const sheet = document.getElementById('gc-rejects-sheet');
+      const desc = document.getElementById('rejects-sheet-desc');
+      if (desc) {
+        desc.textContent = `Move ` + rejects.length + (rejects.length === 1 ? ` frame` : ` frames`) + ` (and their .gcd / .xmp sidecars) into the shoot's rejects/ subfolder? Nothing is deleted or overwritten.`;
+      }
+      if (sheet) sheet.classList.add('is-open');
+    }
+
+    function closeRejectsSheet() {
+      const sheet = document.getElementById('gc-rejects-sheet');
+      if (sheet) sheet.classList.remove('is-open');
+    }
+
+    function confirmMoveRejects() {
+      const rejects = getShootRejects();
+      rejects.forEach(function(f) { f.inRejectsFolder = true; });
+      closeRejectsSheet();
+      ensureValidSelection();
+      showToast(`Moved ` + rejects.length + ` to rejects/`);
+      renderAll();
+    }
+
+    function toggleRejectFolderView() {
+      state.viewRejectsFolder = !state.viewRejectsFolder;
+      state.comparingStack = false;
+      ensureValidSelection();
+      renderAll();
+    }
+
+    function moveSelectedBack() {
+      const frame = getFrameById(state.selectedId);
+      if (!frame || !frame.inRejectsFolder) return;
+      frame.inRejectsFolder = false;
+      frame.flag = 'none';
+      if (getMovedRejects().length === 0) {
+        state.viewRejectsFolder = false;
+      }
+      ensureValidSelection();
+      showToast(`Moved back & unflagged`);
+      renderAll();
+    }
+
+    // Metadata Title & Keywords
+    function commitTitle() {
+      const input = document.getElementById('meta-title-input');
+      const frame = getFrameById(state.selectedId);
+      if (!input || !frame) return;
+      const next = input.value.trim();
+      if (frame.title !== next) {
+        frame.title = next;
+        showToast(next ? `Title saved to .gcd` : `Title cleared`);
+      }
+    }
+
+    function handleTitleKey(ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        commitTitle();
+        ev.target.blur();
+      } else if (ev.key === 'Escape') {
+        const frame = getFrameById(state.selectedId);
+        if (frame) ev.target.value = frame.title;
+        ev.target.blur();
+      }
+    }
+
+    function addKeyword(kw) {
+      const clean = kw.trim().toLowerCase();
+      const frame = getFrameById(state.selectedId);
+      if (!clean || !frame) return;
+      if (!frame.keywords.includes(clean)) {
+        frame.keywords.push(clean);
+        showToast(`Added keyword “` + clean + `”`);
+      }
+      const input = document.getElementById('meta-kw-input');
+      if (input) input.value = ``;
+      renderMetadata();
+    }
+
+    function removeKeyword(kw) {
+      const frame = getFrameById(state.selectedId);
+      if (!frame) return;
+      frame.keywords = frame.keywords.filter(function(k) { return k !== kw; });
+      renderMetadata();
+    }
+
+    function handleKeywordKey(ev) {
+      if (ev.key === 'Enter' || ev.key === ',') {
+        ev.preventDefault();
+        addKeyword(ev.target.value.replace(/,/g, ''));
+      } else if (ev.key === 'Escape') {
+        ev.target.value = ``;
+        ev.target.blur();
+        renderKeywordSuggestions();
+      }
+    }
+
+    function renderKeywordSuggestions() {
+      const box = document.getElementById('meta-kw-suggestions');
+      const input = document.getElementById('meta-kw-input');
+      const frame = getFrameById(state.selectedId);
+      if (!box || !input || !frame) return;
+      const q = input.value.trim().toLowerCase();
+      box.innerHTML = ``;
+      const matches = VOCAB_KEYWORDS.filter(function(k) {
+        return !frame.keywords.includes(k) && (!q || k.startsWith(q));
+      }).slice(0, 5);
+      matches.forEach(function(word) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'gc-kw-suggest-btn';
+        b.textContent = `+ ` + word;
+        b.onclick = function() { addKeyword(word); };
+        box.appendChild(b);
+      });
+    }
+
+    function renderMetadata() {
+      const frame = getFrameById(state.selectedId);
+      const titleInput = document.getElementById('meta-title-input');
+      const chipsWrap = document.getElementById('meta-kw-chips');
+      if (!titleInput || !chipsWrap) return;
+
+      if (!frame) {
+        titleInput.value = ``;
+        titleInput.disabled = true;
+        chipsWrap.innerHTML = ``;
+        return;
+      }
+      titleInput.disabled = false;
+      if (document.activeElement !== titleInput) {
+        titleInput.value = frame.title;
+      }
+      chipsWrap.innerHTML = ``;
+      frame.keywords.forEach(function(kw) {
+        const chip = document.createElement('span');
+        chip.className = 'gc-kw-chip';
+        const txt = document.createTextNode(kw);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Remove keyword ` + kw);
+        btn.textContent = `×`;
+        btn.onclick = function() { removeKeyword(kw); };
+        chip.appendChild(txt);
+        chip.appendChild(btn);
+        chipsWrap.appendChild(chip);
+      });
+      renderKeywordSuggestions();
+    }
+
+    // Master Render
+    function renderAll() {
+      ensureValidSelection();
+      const visible = getVisibleFrames();
+      const frame = getFrameById(state.selectedId);
+
+      // Workspace visibility
+      const ws = document.getElementById('gc-workspace');
+      if (ws) ws.classList.toggle('panels-hidden', state.panelsHidden);
+      const fsWrap = document.getElementById('gc-filmstrip-wrap');
+      if (fsWrap) fsWrap.classList.toggle('is-hidden', !state.filmstripVisible || state.panelsHidden);
+
+      // Top view pills
+      const btnLoupe = document.getElementById('btn-view-loupe');
+      const btnLb = document.getElementById('btn-view-lightbox');
+      if (btnLoupe) btnLoupe.classList.toggle('is-active', state.stageMode === 'loupe');
+      if (btnLb) btnLb.classList.toggle('is-active', state.stageMode === 'lightbox');
+
+      // Status line
+      const statusEl = document.getElementById('gc-status-line');
+      if (statusEl && frame) {
+        if (state.pictureMode === 'developed') {
+          statusEl.innerHTML = `Showing <strong>the developed raw</strong>`;
+        } else if (frame.hasEdit) {
+          statusEl.innerHTML = `Showing <strong>the edit</strong> · &lt; 15 ms`;
+        } else if (frame.filename.includes('+JPEG')) {
+          statusEl.innerHTML = `Showing <strong>the camera's JPEG beside the raw</strong> · &lt; 15 ms`;
+        } else {
+          statusEl.innerHTML = `Showing <strong>the camera JPEG</strong> · &lt; 15 ms`;
+        }
+      } else if (statusEl) {
+        statusEl.innerHTML = `No frames match filter`;
+      }
+
+      // Tabs
+      const tabCull = document.getElementById('tab-cull');
+      const tabDev = document.getElementById('tab-develop');
+      const bodyCull = document.getElementById('gc-cull-panel-body');
+      const bodyDev = document.getElementById('gc-develop-panel-body');
+      if (tabCull) tabCull.classList.toggle('is-active', state.rightTab === 'cull');
+      if (tabDev) tabDev.classList.toggle('is-active', state.rightTab === 'develop');
+      if (bodyCull) bodyCull.style.display = state.rightTab === 'cull' ? 'grid' : 'none';
+      if (bodyDev) bodyDev.style.display = state.rightTab === 'develop' ? 'grid' : 'none';
+
+      // Panel Header & Controls
+      const pName = document.getElementById('panel-filename');
+      const pCam = document.getElementById('panel-camera-line');
+      const pExp = document.getElementById('panel-exposure-line');
+      const pFocus = document.getElementById('panel-focus-score');
+      const pStackInd = document.getElementById('panel-stack-indicator');
+
+      if (frame) {
+        if (pName) pName.textContent = frame.filename;
+        if (pCam) pCam.textContent = frame.camera;
+        if (pExp) pExp.textContent = frame.exposure;
+        if (pFocus) pFocus.textContent = `Focus ` + frame.focusScore.toFixed(2);
+        if (pStackInd) {
+          pStackInd.textContent = (state.burstsStacked && frame.burstGroup) ? `Stack of 3` : ``;
+        }
+      } else {
+        if (pName) pName.textContent = `No frame selected`;
+        if (pCam) pCam.textContent = `Clear a filter or inspect rejects/`;
+        if (pExp) pExp.textContent = ``;
+        if (pFocus) pFocus.textContent = `—`;
+      }
+
+      // Picture & Compare buttons
+      const picJpeg = document.getElementById('btn-pic-jpeg');
+      const picDev = document.getElementById('btn-pic-dev');
+      if (picJpeg) picJpeg.classList.toggle('is-active', state.pictureMode === 'jpeg');
+      if (picDev) picDev.classList.toggle('is-active', state.pictureMode === 'developed');
+
+      [1, 2, 4].forEach(function(n) {
+        const b = document.getElementById('btn-cmp-' + n);
+        if (!b) return;
+        b.classList.toggle('is-active', state.compareCount === n);
+        b.disabled = state.pictureMode === 'developed' && n > 1;
+      });
+
+      const bz1 = document.getElementById('btn-zoom-1');
+      const bz3 = document.getElementById('btn-zoom-3');
+      const bpk = document.getElementById('btn-peaking');
+      if (bz1) bz1.classList.toggle('is-active', state.zoomFactor === 1);
+      if (bz3) bz3.classList.toggle('is-active', state.zoomFactor === 3);
+      if (bpk) bpk.classList.toggle('is-active', state.peaking);
+
+      // Stars, Flags, Labels
+      for (let s = 1; s <= 5; s++) {
+        const sb = document.getElementById('star-btn-' + s);
+        if (sb) sb.classList.toggle('is-lit', Boolean(frame && frame.rating >= s));
+      }
+      const bPick = document.getElementById('btn-flag-pick');
+      const bNone = document.getElementById('btn-flag-none');
+      const bRej = document.getElementById('btn-flag-reject');
+      if (bPick) bPick.classList.toggle('is-active', Boolean(frame && frame.flag === 'pick'));
+      if (bNone) bNone.classList.toggle('is-active', Boolean(frame && frame.flag === 'none'));
+      if (bRej) bRej.classList.toggle('is-active', Boolean(frame && frame.flag === 'reject'));
+
+      ['red', 'yellow', 'green', 'blue', 'purple'].forEach(function(c) {
+        const sw = document.getElementById('swatch-' + c);
+        if (sw) sw.classList.toggle('is-selected', Boolean(frame && frame.label === c));
+      });
+
+      const swMove = document.getElementById('switch-move-on');
+      if (swMove) swMove.setAttribute('aria-checked', String(state.moveOn));
+
+      // Filter Counts & Chips
+      const inCurrentFolder = state.frames.filter(function(f) { return f.inRejectsFolder === state.viewRejectsFolder && isBurstTop(f); });
+      const cntPick = document.getElementById('cnt-pick');
+      const cntRej = document.getElementById('cnt-reject');
+      const cntSharp = document.getElementById('cnt-sharp');
+      const cntStars3 = document.getElementById('cnt-stars3');
+      if (cntPick) cntPick.textContent = inCurrentFolder.filter(function(f) { return f.flag === 'pick'; }).length;
+      if (cntRej) cntRej.textContent = inCurrentFolder.filter(function(f) { return f.flag === 'reject'; }).length;
+      if (cntSharp) cntSharp.textContent = inCurrentFolder.filter(function(f) { return f.focusScore > 0.6; }).length;
+      if (cntStars3) cntStars3.textContent = inCurrentFolder.filter(function(f) { return f.rating >= 3; }).length;
+
+      const fcPick = document.getElementById('fchip-pick');
+      const fcRej = document.getElementById('fchip-reject');
+      const fcSharp = document.getElementById('fchip-sharp');
+      const fcStars3 = document.getElementById('fchip-stars3');
+      if (fcPick) {
+        fcPick.classList.toggle('is-active', state.filters.flag === 'pick');
+        fcPick.classList.toggle('is-excluded', state.filters.flagExclude === 'pick');
+      }
+      if (fcRej) {
+        fcRej.classList.toggle('is-active', state.filters.flag === 'reject');
+        fcRej.classList.toggle('is-excluded', state.filters.flagExclude === 'reject');
+      }
+      if (fcSharp) {
+        fcSharp.classList.toggle('is-active', state.filters.sharpOnly);
+        fcSharp.classList.toggle('is-excluded', state.filters.sharpExclude);
+      }
+      if (fcStars3) {
+        fcStars3.classList.toggle('is-active', state.filters.minStars3);
+        fcStars3.classList.toggle('is-excluded', state.filters.minStars3Exclude);
+      }
+
+      // Rejects buttons & folder switcher
+      const shootRejectsCount = getShootRejects().length;
+      const movedRejectsCount = getMovedRejects().length;
+      const btnMoveRej = document.getElementById('btn-move-rejects');
+      if (btnMoveRej) {
+        btnMoveRej.style.display = state.viewRejectsFolder ? 'none' : 'inline-flex';
+        btnMoveRej.disabled = shootRejectsCount === 0;
+        btnMoveRej.textContent = shootRejectsCount === 0 ? `No rejects to move` : (shootRejectsCount === 1 ? `Move 1 reject…` : `Move ` + shootRejectsCount + ` rejects…`);
+      }
+
+      const rowRejFolder = document.getElementById('row-reject-folder');
+      const lblRejFolder = document.getElementById('reject-folder-label');
+      const swRejFolder = document.getElementById('switch-reject-folder');
+      if (rowRejFolder) rowRejFolder.style.display = movedRejectsCount > 0 || state.viewRejectsFolder ? 'flex' : 'none';
+      if (lblRejFolder) lblRejFolder.textContent = `Inspect rejects/ folder (` + movedRejectsCount + `)`;
+      if (swRejFolder) swRejFolder.setAttribute('aria-checked', String(state.viewRejectsFolder));
+
+      const btnMoveBack = document.getElementById('btn-move-back');
+      if (btnMoveBack) {
+        btnMoveBack.style.display = (state.viewRejectsFolder && frame) ? 'inline-flex' : 'none';
+      }
+
+      // Stage Counter
+      const counter = document.getElementById('gc-frame-counter');
+      if (counter) {
+        if (visible.length === 0) {
+          counter.textContent = `0 frames shown`;
+        } else {
+          const idx = visible.findIndex(function(f) { return f.id === state.selectedId; }) + 1;
+          counter.textContent = `Frame ` + idx + ` of ` + visible.length + ` · Use ← → or rating keys`;
+        }
+      }
+
+      // Render Viewport (Single Loupe vs Compare vs Lightbox)
+      const loupeFrameEl = document.getElementById('gc-loupe-frame');
+      const multiGridEl = document.getElementById('gc-multi-grid');
+
+      if (state.stageMode === 'lightbox') {
+        if (loupeFrameEl) loupeFrameEl.style.display = 'none';
+        if (multiGridEl) {
+          multiGridEl.style.display = 'grid';
+          multiGridEl.className = 'gc-multi-grid cols-3';
+          multiGridEl.innerHTML = ``;
+          visible.forEach(function(vf) {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'gc-compare-tile' + (vf.id === state.selectedId ? ' is-chosen' : '');
+            tile.onclick = function() { selectFrame(vf.id); };
+            const cv = document.createElement('canvas');
+            cv.width = 360;
+            cv.height = 240;
+            tile.appendChild(cv);
+            if (state.burstsStacked && !state.stackExpanded && vf.burstGroup) {
+              const sb = document.createElement('span');
+              sb.className = 'gc-compare-stack-badge';
+              sb.textContent = `Stack · 3`;
+              tile.appendChild(sb);
+            }
+            multiGridEl.appendChild(tile);
+            drawSceneToCanvas(cv, vf, { developed: state.pictureMode === 'developed', peaking: state.peaking });
+          });
+        }
+      } else if (state.compareCount > 1 && visible.length > 0) {
+        if (loupeFrameEl) loupeFrameEl.style.display = 'none';
+        if (multiGridEl) {
+          multiGridEl.style.display = 'grid';
+          multiGridEl.className = 'gc-multi-grid cols-2';
+          multiGridEl.innerHTML = ``;
+          const startIdx = Math.max(0, visible.findIndex(function(f) { return f.id === state.selectedId; }));
+          const slice = [];
+          for (let i = 0; i < Math.min(state.compareCount, visible.length); i++) {
+            slice.push(visible[(startIdx + i) % visible.length]);
+          }
+          slice.forEach(function(cf) {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'gc-compare-tile' + (cf.id === state.selectedId ? ' is-chosen' : '');
+            tile.onclick = function() { selectFrame(cf.id); };
+            const cv = document.createElement('canvas');
+            cv.width = 360;
+            cv.height = 240;
+            tile.appendChild(cv);
+            const badge = document.createElement('span');
+            badge.className = 'gc-compare-badge';
+            const stars = cf.rating > 0 ? '★'.repeat(cf.rating) + ' ' : '';
+            const flagTxt = cf.flag === 'pick' ? 'Pick ' : (cf.flag === 'reject' ? 'Reject ' : '');
+            badge.textContent = cf.id + ' · Focus ' + cf.focusScore.toFixed(2) + (stars || flagTxt ? ' · ' + flagTxt + stars : '');
+            tile.appendChild(badge);
+            multiGridEl.appendChild(tile);
+            drawSceneToCanvas(cv, cf, { developed: false, peaking: state.peaking, zoom: state.zoomFactor });
+          });
+        }
+      } else {
+        if (multiGridEl) multiGridEl.style.display = 'none';
+        if (loupeFrameEl) {
+          loupeFrameEl.style.display = 'grid';
+          loupeFrameEl.className = 'gc-loupe-frame' + (frame && frame.label !== 'none' ? ' label-' + frame.label : '');
+        }
+        const mainCanvas = document.getElementById('gc-main-canvas');
+        if (frame && mainCanvas) {
+          drawSceneToCanvas(mainCanvas, frame, {
+            developed: state.pictureMode === 'developed',
+            zoom: state.zoomFactor,
+            peaking: state.peaking,
+            showAfBox: state.zoomFactor > 0 || state.peaking
+          });
+        } else if (mainCanvas) {
+          const ctx = mainCanvas.getContext('2d');
+          if (ctx) {
+            ctx.fillStyle = '#0c1214';
+            ctx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+          }
+        }
+        const hudFlag = document.getElementById('hud-flag');
+        const hudStars = document.getElementById('hud-stars');
+        const hudLabel = document.getElementById('hud-label');
+        const hudZoom = document.getElementById('hud-zoom');
+        if (hudFlag) {
+          hudFlag.className = frame && frame.flag === 'pick' ? 'gc-flag-pick' : (frame && frame.flag === 'reject' ? 'gc-flag-reject' : '');
+          hudFlag.textContent = frame && frame.flag === 'pick' ? 'PICK' : (frame && frame.flag === 'reject' ? 'REJECT X' : 'UNFLAGGED');
+        }
+        if (hudStars) hudStars.textContent = frame && frame.rating > 0 ? '★'.repeat(frame.rating) : 'No rating';
+        if (hudLabel) hudLabel.textContent = frame && frame.label !== 'none' ? frame.label.toUpperCase() : '';
+        if (hudZoom) {
+          const zLabel = state.zoomFactor === 0 ? 'Fit' : (state.zoomFactor + ':1 AF');
+          const pLabel = state.pictureMode === 'developed' ? 'Developed' : 'Camera JPEG';
+          hudZoom.textContent = zLabel + ' · ' + pLabel + (state.peaking ? ' · Peaking' : '');
+        }
+      }
+
+      // Filmstrip
+      const stripEl = document.getElementById('gc-filmstrip');
+      const sumEl = document.getElementById('filmstrip-summary');
+      const btnStack = document.getElementById('btn-stack-bursts');
+      const btnExp = document.getElementById('btn-expand-stack');
+      const btnCmpStack = document.getElementById('btn-compare-stack');
+
+      if (btnStack) btnStack.classList.toggle('is-active', state.burstsStacked);
+      if (btnExp) {
+        btnExp.style.display = state.burstsStacked ? 'inline-flex' : 'none';
+        btnExp.textContent = state.stackExpanded ? `Close stack (S)` : `Open stack (S)`;
+      }
+      if (btnCmpStack) {
+        btnCmpStack.style.display = state.burstsStacked ? 'inline-flex' : 'none';
+      }
+      if (sumEl) {
+        const folderLabel = state.viewRejectsFolder ? `rejects/ subfolder` : `Shoot Folder`;
+        sumEl.textContent = folderLabel + ` · ` + visible.length + (visible.length === 1 ? ` frame shown` : ` frames shown`);
+      }
+
+      if (stripEl) {
+        stripEl.innerHTML = ``;
+        visible.forEach(function(tf) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'gc-thumb' +
+            (tf.id === state.selectedId ? ' is-selected' : '') +
+            (tf.label !== 'none' ? ' label-' + tf.label : '');
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('aria-selected', String(tf.id === state.selectedId));
+          btn.onclick = function() { selectFrame(tf.id); };
+
+          const cv = document.createElement('canvas');
+          cv.width = 160;
+          cv.height = 106;
+          btn.appendChild(cv);
+
+          if (state.burstsStacked && tf.burstGroup) {
+            const sb = document.createElement('span');
+            sb.className = 'gc-thumb-stack';
+            if (!state.stackExpanded && !state.comparingStack) {
+              sb.textContent = `3`;
+            } else {
+              const members = getBurstMembers('tern-burst');
+              const pos = members.findIndex(function(m) { return m.id === tf.id; }) + 1;
+              sb.textContent = pos + `/` + members.length;
+            }
+            btn.appendChild(sb);
+          }
+
+          const meta = document.createElement('div');
+          meta.className = 'gc-thumb-meta';
+          const left = document.createElement('span');
+          left.textContent = tf.id + (tf.hasEdit ? ' ✎' : '');
+          const right = document.createElement('span');
+          const fl = tf.flag === 'pick' ? 'P ' : (tf.flag === 'reject' ? 'X ' : '');
+          const st = tf.rating > 0 ? tf.rating + '★' : '';
+          right.textContent = fl + st;
+          if (tf.flag === 'reject') right.style.color = 'var(--error)';
+          else if (tf.flag === 'pick') right.style.color = 'var(--tertiary)';
+          meta.appendChild(left);
+          meta.appendChild(right);
+          btn.appendChild(meta);
+
+          stripEl.appendChild(btn);
+          drawSceneToCanvas(cv, tf, { developed: state.pictureMode === 'developed' });
+        });
+      }
+
+      renderMetadata();
+    }
+
+    function resetSimulator() {
+      initState();
+      closeRejectsSheet();
+      showToast(`Shoot reset`);
+      renderAll();
+    }
+
+    // Keyboard shortcuts when user interacts with simulator
+    document.addEventListener('keydown', function(ev) {
+      const app = document.getElementById('gc-app');
+      if (!app) return;
+      const active = document.activeElement;
+      // Do not intercept typing inside inputs
+      if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+      // Only handle keys if simulator has focus or user clicked inside it recently
+      if (!app.contains(active) && active !== app) return;
+
+      const key = ev.key;
+      const lower = key.toLowerCase();
+
+      if ((ev.ctrlKey || ev.metaKey) && lower === 'z') {
+        ev.preventDefault();
+        undoMark();
+        return;
+      }
+      if (key === 'ArrowRight') { ev.preventDefault(); stepFrame(1); return; }
+      if (key === 'ArrowLeft') { ev.preventDefault(); stepFrame(-1); return; }
+      if (key >= '0' && key <= '5') { ev.preventDefault(); setRating(Number(key)); return; }
+      if (key === '6') { ev.preventDefault(); toggleLabel('red'); return; }
+      if (key === '7') { ev.preventDefault(); toggleLabel('yellow'); return; }
+      if (key === '8') { ev.preventDefault(); toggleLabel('green'); return; }
+      if (key === '9') { ev.preventDefault(); toggleLabel('blue'); return; }
+      if (lower === 'p') { ev.preventDefault(); setFlag('pick'); return; }
+      if (lower === 'x') { ev.preventDefault(); setFlag('reject'); return; }
+      if (lower === 'u') { ev.preventDefault(); setFlag('none'); return; }
+      if (key === ' ') { ev.preventDefault(); toggleZoom(1); return; }
+      if (lower === 'z') { ev.preventDefault(); toggleZoom(3); return; }
+      if (ev.shiftKey && lower === 'j') { ev.preventDefault(); togglePeaking(); return; }
+      if (lower === 'v') { ev.preventDefault(); cycleCompare(); return; }
+      if (key === '[') { ev.preventDefault(); turnFrame(-1); return; }
+      if (key === ']') { ev.preventDefault(); turnFrame(1); return; }
+      if (lower === 'l') {
+        ev.preventDefault();
+        setStageMode(state.stageMode === 'lightbox' ? 'loupe' : 'lightbox');
+        return;
+      }
+      if (lower === 's') { ev.preventDefault(); toggleStackExpand(); return; }
+      if (lower === 'd') { ev.preventDefault(); setRightTab('develop'); return; }
+      if (lower === 'c') { ev.preventDefault(); setRightTab('cull'); return; }
+      if (key === 'Tab') { ev.preventDefault(); togglePanelsHidden(); return; }
+      if (key === 'Escape') { closeRejectsSheet(); return; }
+    });
+
+    // Boot
+    initState();
+    renderAll();
+  </script>
+</body>
+</html>
