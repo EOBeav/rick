@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rick Scheibner Photography | Timeless Portraits in Eastern Oregon</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: Inter for clean minimalist typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Tailwind Configuration for the requested Color Palette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#222e50',
+                            teal: '#007991',
+                            sage: '#439a86',
+                            mint: '#bcd8c1',
+                            gold: '#e9d985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans bg-white text-brand-navy antialiased selection:bg-brand-mint selection:text-brand-navy">
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-brand-mint/40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Brand Name / Logo -->
+                <a href="#" class="text-xl sm:text-2xl font-light tracking-tight text-brand-navy">
+                    Rick <span class="font-semibold text-brand-teal">Scheibner</span>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-8 items-center">
+                    <a href="#about" class="text-sm font-medium text-brand-navy/80 hover:text-brand-teal transition-colors">About</a>
+                    <a href="#services" class="text-sm font-medium text-brand-navy/80 hover:text-brand-teal transition-colors">Services</a>
+                    <a href="#experience" class="text-sm font-medium text-brand-navy/80 hover:text-brand-teal transition-colors">Experience</a>
+                    <a href="#local" class="text-sm font-medium text-brand-navy/80 hover:text-brand-teal transition-colors">Local Touch</a>
+                    <a href="#contact" class="px-5 py-2.5 rounded-full bg-brand-navy text-brand-gold text-sm font-medium hover:bg-brand-teal hover:text-white transition-all shadow-sm">
+                        Let's Chat
+                    </a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-lg text-brand-navy hover:bg-brand-mint/30 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-brand-mint/40 px-4 pt-2 pb-6 space-y-2 shadow-lg">
+            <a href="#about" class="block px-3 py-3 rounded-lg text-base font-medium text-brand-navy hover:bg-brand-mint/20">About</a>
+            <a href="#services" class="block px-3 py-3 rounded-lg text-base font-medium text-brand-navy hover:bg-brand-mint/20">Services</a>
+            <a href="#experience" class="block px-3 py-3 rounded-lg text-base font-medium text-brand-navy hover:bg-brand-mint/20">Experience</a>
+            <a href="#local" class="block px-3 py-3 rounded-lg text-base font-medium text-brand-navy hover:bg-brand-mint/20">Local Touch</a>
+            <a href="#contact" class="block px-3 py-3 mt-2 text-center rounded-full bg-brand-navy text-brand-gold font-medium">Let's Chat</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="about" class="py-16 sm:py-24 lg:py-28 bg-gradient-to-b from-brand-mint/20 to-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                
+                <!-- Text Content -->
+                <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
+                    <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-brand-gold/30 text-brand-navy text-xs font-semibold tracking-wide uppercase">
+                        <span class="w-2 h-2 rounded-full bg-brand-sage"></span>
+                        <span>Hermiston &amp; Eastern Oregon</span>
+                    </div>
+                    
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-light text-brand-navy leading-tight tracking-tight">
+                        Timeless portraits, <br class="hidden sm:block" />
+                        <span class="font-semibold text-brand-teal">authentically captured.</span>
+                    </h1>
+                    
+                    <p class="text-lg text-brand-navy/85 leading-relaxed font-light">
+                        I'm Rick Scheibner, a photographer with a passion for creating timeless portraits. My work is both classic and contemporary, without being trendy. Whether you're a graduating senior, a young athlete, or a family looking to capture a special moment, I use my experience and easy-going nature to create photos that will look spectacular today and for years to come.
+                    </p>
+                    
+                    <div class="pt-4 flex flex-col sm:flex-row gap-4">
+                        <a href="#contact" class="inline-flex justify-center items-center px-8 py-3.5 rounded-full bg-brand-teal text-white font-medium hover:bg-brand-navy transition-colors shadow-md">
+                            Book a Session
+                        </a>
+                        <a href="#services" class="inline-flex justify-center items-center px-8 py-3.5 rounded-full border border-brand-sage text-brand-navy font-medium hover:bg-brand-mint/30 transition-colors">
+                            View Services
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Image -->
+                <div class="lg:col-span-5 order-1 lg:order-2">
+                    <div class="relative mx-auto max-w-md lg:max-w-none">
+                        <!-- Decorative background accent -->
+                        <div class="absolute -inset-4 bg-brand-gold/30 rounded-3xl -rotate-2 transform transition-transform"></div>
+                        <div class="absolute -inset-2 bg-brand-mint/50 rounded-3xl rotate-1 transform"></div>
+                        
+                        <!-- Main Portrait Image -->
+                        <div class="relative overflow-hidden rounded-2xl shadow-xl border-4 border-white bg-brand-navy/5">
+                            <img 
+                                src="https://www.rickscheibner.com/images/pic00.jpg" 
+                                alt="Portrait by Rick Scheibner Photography" 
+                                class="w-full h-auto object-cover aspect-[4/5] sm:aspect-auto"
+                                onerror="this.onerror=null; this.src='https://placehold.co/600x750/222e50/e9d985?text=Rick+Scheibner+Photography';"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 bg-brand-navy text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="text-xs font-semibold uppercase tracking-widest text-brand-gold mb-3">What I Shoot</h2>
+                <p class="text-3xl sm:text-4xl font-light tracking-tight">Photography Tailored to Your Story</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                <!-- Service 1: Senior Portraits -->
+                <div class="p-8 rounded-2xl bg-white/5 border border-brand-mint/20 hover:border-brand-gold/60 hover:bg-white/10 transition-all group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-teal/20 text-brand-gold flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-medium text-white mb-2">Senior Portraits</h3>
+                    <p class="text-sm text-brand-mint/90 leading-relaxed font-light">
+                        Relaxed, authentic sessions celebrating your milestone year with classic and contemporary style.
+                    </p>
+                </div>
+
+                <!-- Service 2: Family Portraits -->
+                <div class="p-8 rounded-2xl bg-white/5 border border-brand-mint/20 hover:border-brand-gold/60 hover:bg-white/10 transition-all group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-sage/20 text-brand-gold flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-medium text-white mb-2">Family Portraits</h3>
+                    <p class="text-sm text-brand-mint/90 leading-relaxed font-light">
+                        Genuine connections captured naturally so your family memories look spectacular for generations.
+                    </p>
+                </div>
+
+                <!-- Service 3: Sports -->
+                <div class="p-8 rounded-2xl bg-white/5 border border-brand-mint/20 hover:border-brand-gold/60 hover:bg-white/10 transition-all group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-teal/20 text-brand-gold flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-medium text-white mb-2">Sports</h3>
+                    <p class="text-sm text-brand-mint/90 leading-relaxed font-light">
+                        Dynamic action shots and crisp athlete portraits that highlight dedication, grit, and team spirit.
+                    </p>
+                </div>
+
+                <!-- Service 4: Live Music -->
+                <div class="p-8 rounded-2xl bg-white/5 border border-brand-mint/20 hover:border-brand-gold/60 hover:bg-white/10 transition-all group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-sage/20 text-brand-gold flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-medium text-white mb-2">Live Music</h3>
+                    <p class="text-sm text-brand-mint/90 leading-relaxed font-light">
+                        Vibrant concert and stage photography that captures the raw energy, lighting, and emotion of live shows.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience & Local Touch Section -->
+    <section id="experience" class="py-20 lg:py-28 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
+                
+                <!-- Card 1: Experience You Can Trust -->
+                <div class="p-8 sm:p-10 rounded-3xl bg-brand-mint/25 border border-brand-mint flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-brand-sage/20 text-brand-navy text-xs font-semibold uppercase tracking-wider mb-5">
+                            Since 2011
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-semibold text-brand-navy mb-5">
+                            Experience You Can Trust
+                        </h2>
+                        <p class="text-brand-navy/85 leading-relaxed font-light text-base sm:text-lg">
+                            With 28 years in the public school system, 22 of them as a school counselor, I understand the importance of putting young people at ease. My calm demeanor helps everyone feel comfortable in front of the camera. Thoughtful posing prompts result in genuine, authentic portraits. When you're relaxed and having fun, it shows up in your pictures. I've been photographing seniors since 2011.
+                        </p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-brand-sage/30 flex items-center gap-6">
+                        <div>
+                            <div class="text-3xl font-bold text-brand-teal">28</div>
+                            <div class="text-xs text-brand-navy/70 uppercase tracking-wide">Years in Schools</div>
+                        </div>
+                        <div class="w-px h-10 bg-brand-sage/30"></div>
+                        <div>
+                            <div class="text-3xl font-bold text-brand-teal">22</div>
+                            <div class="text-xs text-brand-navy/70 uppercase tracking-wide">Years Counseling</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: A Local Touch -->
+                <div id="local" class="p-8 sm:p-10 rounded-3xl bg-brand-gold/20 border border-brand-gold/60 flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-brand-gold/50 text-brand-navy text-xs font-semibold uppercase tracking-wider mb-5">
+                            Eastern Oregon
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-semibold text-brand-navy mb-5">
+                            A Local Touch
+                        </h2>
+                        <p class="text-brand-navy/85 leading-relaxed font-light text-base sm:text-lg">
+                            My wife, Susan, and I call Hermiston home, along with our ginormous orange cat, Simon. I'm proud to serve Umatilla County and the greater Eastern Oregon region, capturing the unique spirit of our community.
+                        </p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-brand-gold/60 flex items-center gap-3 text-brand-navy/80">
+                        <svg class="w-5 h-5 text-brand-teal flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <span class="text-sm font-medium">Serving Hermiston, Umatilla County &amp; Greater Eastern Oregon</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action & Contact Form Section -->
+    <section id="contact" class="py-20 bg-brand-mint/20 border-t border-brand-mint/50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl shadow-xl border border-brand-mint/40 p-8 sm:p-12 text-center">
+                <h2 class="text-3xl sm:text-4xl font-semibold text-brand-navy mb-4">
+                    Let's Create Something Special Together
+                </h2>
+                <p class="text-brand-navy/80 text-lg font-light max-w-2xl mx-auto mb-10 leading-relaxed">
+                    I believe in the power of photography to tell stories and preserve memories. If you're looking for spectacular portraits that stand the test of time, I'd love to chat with you.
+                </p>
+
+                <!-- Contact Form (No alert(), uses inline confirmation message box) -->
+                <form id="contact-form" class="max-w-xl mx-auto space-y-5 text-left">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-brand-navy mb-1.5">Your Name</label>
+                            <input type="text" id="name" required placeholder="Jane Doe" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-brand-navy mb-1.5">Email Address</label>
+                            <input type="email" id="email" required placeholder="jane@example.com" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="session-type" class="block text-sm font-medium text-brand-navy mb-1.5">Session Type</label>
+                        <select id="session-type" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
+                            <option value="Senior Portraits">Senior Portraits</option>
+                            <option value="Family Portraits">Family Portraits</option>
+                            <option value="Sports Photography">Sports Photography</option>
+                            <option value="Live Music">Live Music</option>
+                            <option value="Other / General Inquiry">Other / General Inquiry</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="message" class="block text-sm font-medium text-brand-navy mb-1.5">Tell Me About What You're Looking For</label>
+                        <textarea id="message" rows="4" required placeholder="Share a bit about your ideas, timeline, or any questions..." class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-4 rounded-full bg-brand-navy text-brand-gold font-semibold text-base hover:bg-brand-teal hover:text-white transition-all shadow-md">
+                        Send Message
+                    </button>
+                </form>
+
+                <!-- Inline Confirmation Message Box (Hidden by default) -->
+                <div id="form-success" class="hidden mt-6 p-4 rounded-xl bg-brand-sage/15 border border-brand-sage text-brand-navy text-sm font-medium">
+                    Thank you for reaching out! Your message has been received, and Rick will get back to you soon.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-brand-navy text-brand-mint/80 py-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
+            <div>
+                &copy; <span id="current-year"></span> <span class="text-white font-medium">Rick Scheibner Photography</span>. All rights reserved.
+            </div>
+            <div class="flex items-center space-x-6">
+                <span>Hermiston, OR</span>
+                <span class="text-brand-gold">&bull;</span>
+                <span>Umatilla County</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Dynamically set current year in footer
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+
+            // Mobile menu toggle logic
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Close mobile menu when clicking a link
+            const mobileLinks = mobileMenu.querySelectorAll('a');
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // Handle Contact Form submission gracefully without alert()
+            const contactForm = document.getElementById('contact-form');
+            const formSuccess = document.getElementById('form-success');
+
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                formSuccess.classList.remove('hidden');
+                contactForm.reset();
+                
+                // Hide confirmation after 6 seconds
+                setTimeout(() => {
+                    formSuccess.classList.add('hidden');
+                }, 6000);
+            });
+        });
+    </script>
+</body>
+</html>
