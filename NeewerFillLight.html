@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stop Using Ugly Light | NEEWER HB60C vs HB80C</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              950: '#09090b',
+              900: '#121216',
+              800: '#1c1c22',
+              700: '#2b2b35',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    /* Custom subtle range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #09090b;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #09090b;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-x-hidden">
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-studio-950/80 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/20">
+          <svg class="w-4 h-4 text-zinc-950" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2a7 7 0 00-4 12.74V17a1 1 0 001 1h6a1 1 0 001-1v-2.26A7 7 0 0012 2zm2 19a1 1 0 01-1 1h-2a1 1 0 01-1-1v-1h4v1z"/>
+          </svg>
+        </span>
+        <span class="font-bold tracking-tight text-sm sm:text-base text-white">NEEWER <span class="text-zinc-400 font-medium">Review Hub</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-300">
+        <a href="#simulator" class="hover:text-white transition">Light Simulator</a>
+        <a href="#compare" class="hover:text-white transition">HB60C vs HB80C</a>
+        <a href="#chapters" class="hover:text-white transition">Video Outline</a>
+        <a href="#verdict" class="hover:text-white transition">Which to Buy</a>
+      </nav>
+
+      <a href="http://www.youtube.com/watch?v=VuQWSthMzZo" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-zinc-950 text-xs sm:text-sm font-semibold hover:bg-zinc-200 transition shadow-sm">
+        <svg class="w-4 h-4 text-red-600" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M23.5 6.2a3.02 3.02 0 00-2.12-2.14C19.52 3.55 12 3.55 12 3.55s-7.52 0-9.38.51A3.02 3.02 0 00.5 6.2 31.3 31.3 0 000 12a31.3 31.3 0 00.5 5.8 3.02 3.02 0 002.12 2.14c1.86.51 9.38.51 9.38.51s7.52 0 9.38-.51a3.02 3.02 0 002.12-2.14A31.3 31.3 0 0024 12a31.3 31.3 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+        </svg>
+        Watch Video
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden border-b border-white/10">
+      <!-- Ambient background glow -->
+      <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-orange-500/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-amber-300">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            Based on Chelsea Northrup Mercado's Video Review (11:06)
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+            Stop Using <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400">UGLY LIGHT!</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-zinc-300 max-w-2xl leading-relaxed">
+            A hands-on breakdown of NEEWER’s two compact continuous RGB LED lights—the ultra-portable <strong class="text-white">HB60C</strong> and the powerhouse <strong class="text-white">HB80C</strong>—tested on location in New London for both video and impromptu outdoor portraits.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#simulator" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-zinc-950 font-bold text-sm hover:opacity-95 transition shadow-lg shadow-orange-500/20">
+              Try the Interactive Light Simulator
+            </a>
+            <a href="#compare" class="px-6 py-3.5 rounded-2xl bg-white/5 border border-white/15 text-white font-semibold text-sm hover:bg-white/10 transition">
+              Compare Specs
+            </a>
+          </div>
+
+          <!-- Quick Key Highlights -->
+          <div class="grid grid-cols-3 gap-4 pt-4 max-w-lg border-t border-white/10">
+            <div>
+              <p class="text-xl sm:text-2xl font-bold text-white">1.5 lbs</p>
+              <p class="text-xs text-zinc-400">HB60C carry-on weight</p>
+            </div>
+            <div>
+              <p class="text-xl sm:text-2xl font-bold text-white">12,000</p>
+              <p class="text-xs text-zinc-400">Lux at 1m (HB60C)</p>
+            </div>
+            <div>
+              <p class="text-xl sm:text-2xl font-bold text-white">80W</p>
+              <p class="text-xs text-zinc-400">HB80C max USB-C output</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Preview Card -->
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl bg-studio-900 border border-white/10 p-3 shadow-2xl">
+            <div class="relative aspect-video rounded-2xl overflow-hidden bg-zinc-800">
+              <img
+                src="https://img.youtube.com/vi/VuQWSthMzZo/maxresdefault.jpg"
+                alt="Stop using UGLY LIGHT! video thumbnail"
+                onerror="this.src='https://placehold.co/1280x720/18181b/f4f4f5?text=Stop+Using+UGLY+LIGHT!'"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent flex items-end p-4">
+                <a href="http://www.youtube.com/watch?v=VuQWSthMzZo" target="_blank" rel="noopener noreferrer"
+                   class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-black/60 backdrop-blur-md border border-white/15 hover:bg-black/80 transition">
+                  <div class="min-w-0">
+                    <p class="text-xs text-amber-300 font-medium">Chelsea Northrup Mercado</p>
+                    <p class="text-sm font-semibold text-white truncate">Stop using UGLY LIGHT!</p>
+                  </div>
+                  <span class="shrink-0 w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white shadow-lg">
+                    <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
+                  </span>
+                </a>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 mt-3">
+              <div class="rounded-2xl bg-white/5 p-3 border border-white/5">
+                <p class="text-xs text-zinc-400">Featured Gear</p>
+                <p class="text-sm font-semibold text-white mt-0.5">HB60C & HB80C</p>
+              </div>
+              <div class="rounded-2xl bg-white/5 p-3 border border-white/5">
+                <p class="text-xs text-zinc-400">Accessories</p>
+                <p class="text-sm font-semibold text-white mt-0.5">Mini Octabox & Adapter</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Lighting Simulator (Inspired by the Portrait Shoot in the Video) -->
+    <section id="simulator" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-10">
+        <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Interactive Demo</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">Simulate the Impromptu Portrait Shoot</h2>
+        <p class="text-zinc-400 mt-3 text-sm sm:text-base leading-relaxed">
+          In the video, Chelsea lights Kayla in the shade with a single warm fill, then introduces a second light to mix contrasting gels like <strong class="text-emerald-300">green</strong> and <strong class="text-orange-300">orange</strong>. Toggle the presets below or dial in your own color temperature (2500K–7500K).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Virtual Studio Preview -->
+        <div class="lg:col-span-7 rounded-3xl bg-studio-900 border border-white/10 p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between min-h-[360px]">
+          <!-- Dynamic Light Glows -->
+          <div id="leftLightGlow" class="pointer-events-none absolute -left-20 top-1/2 -translate-y-1/2 w-80 h-80 rounded-full blur-3xl transition-all duration-500 opacity-60"></div>
+          <div id="rightLightGlow" class="pointer-events-none absolute -right-20 top-1/2 -translate-y-1/2 w-80 h-80 rounded-full blur-3xl transition-all duration-500 opacity-50"></div>
+
+          <div class="relative z-10 flex items-center justify-between gap-2 flex-wrap">
+            <span id="simBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/15">
+              Shade + HB60C & HB80C
+            </span>
+            <span id="kelvinReadout" class="text-xs font-mono text-zinc-300 bg-black/40 px-3 py-1 rounded-full border border-white/10">
+              Key: 4200K · Fill: Off
+            </span>
+          </div>
+
+          <!-- Stylized Subject Silhouette with Dynamic Lighting -->
+          <div class="relative z-10 flex items-center justify-center my-6">
+            <div id="subjectCard" class="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-zinc-900 border border-white/10 flex flex-col items-center justify-center relative overflow-hidden transition-all duration-500 shadow-2xl">
+              <div id="subjectWash" class="absolute inset-0 transition-all duration-500 opacity-70"></div>
+              <svg class="w-28 h-28 sm:w-32 sm:h-32 relative z-10 text-zinc-200 drop-shadow-xl" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2c-4.42 0-8 2.24-8 5v1.5a.5.5 0 00.5.5h15a.5.5 0 00.5-.5V19c0-2.76-3.58-5-8-5z"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-between text-xs text-zinc-400">
+            <span id="leftLabel">Left (HB60C): Warm Key</span>
+            <span id="rightLabel">Right (HB80C): Accent Gel</span>
+          </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="lg:col-span-5 rounded-3xl bg-studio-900 border border-white/10 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <h3 class="text-sm font-semibold text-white mb-3">Quick Scene Presets from Video</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button data-preset="shade" class="preset-btn px-3.5 py-3 rounded-2xl text-left text-xs sm:text-sm font-medium bg-white/5 border border-white/10 hover:bg-white/10 transition">
+                <span class="block text-white font-semibold">Shade Only</span>
+                <span class="block text-zinc-400 text-xs mt-0.5">No LED fill</span>
+              </button>
+              <button data-preset="rose" class="preset-btn px-3.5 py-3 rounded-2xl text-left text-xs sm:text-sm font-medium bg-white/5 border border-white/10 hover:bg-white/10 transition">
+                <span class="block text-rose-300 font-semibold">Middle Rose</span>
+                <span class="block text-zinc-400 text-xs mt-0.5">Warm pinky gel</span>
+              </button>
+              <button data-preset="golden" class="preset-btn px-3.5 py-3 rounded-2xl text-left text-xs sm:text-sm font-medium bg-white/5 border border-white/10 hover:bg-white/10 transition">
+                <span class="block text-amber-300 font-semibold">Double Golden</span>
+                <span class="block text-zinc-400 text-xs mt-0.5">Warm sunset fill</span>
+              </button>
+              <button data-preset="contrast" class="preset-btn px-3.5 py-3 rounded-2xl text-left text-xs sm:text-sm font-medium bg-white/10 border border-amber-400/50 hover:bg-white/15 transition">
+                <span class="block text-emerald-300 font-semibold">Green + Orange</span>
+                <span class="block text-zinc-400 text-xs mt-0.5">Contrasting duo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kelvin Slider -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="kelvinSlider" class="text-sm font-semibold text-white">Manual Color Temp (HB60C Range)</label>
+              <span id="sliderValue" class="text-xs font-mono text-amber-300">3200K</span>
+            </div>
+            <input
+              id="kelvinSlider"
+              type="range"
+              min="2500"
+              max="7500"
+              step="100"
+              value="3200"
+              class="w-full"
+              style="background: linear-gradient(90deg, #ff9d42 0%, #fff4e0 50%, #8ec5ff 100%);"
+            />
+            <div class="flex justify-between text-[11px] text-zinc-400 font-medium">
+              <span>2500K (Warm)</span>
+              <span>5600K (Daylight)</span>
+              <span>7500K (Cool)</span>
+            </div>
+          </div>
+
+          <p id="simNote" class="text-xs sm:text-sm text-zinc-300 bg-white/5 border border-white/10 rounded-2xl p-4 leading-relaxed">
+            Pairing the HB60C (green gel) with the HB80C (orange gel) adds a cinematic pop of contrasting color while keeping skin tones warm.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Side-by-Side Comparison Section -->
+    <section id="compare" class="py-16 sm:py-24 bg-studio-900/50 border-y border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Specs & Features</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">HB60C vs HB80C</h2>
+          <p class="text-zinc-400 mt-3 text-sm sm:text-base">
+            Both lights deliver continuous RGB LED output with app control, USB-C charging, and cooling fans—built for different scales of shooting.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+          <!-- HB60C Card -->
+          <article class="rounded-3xl bg-studio-900 border border-white/10 p-6 sm:p-8 flex flex-col justify-between hover:border-amber-400/40 transition">
+            <div>
+              <div class="flex items-start justify-between gap-4 mb-6">
+                <div>
+                  <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/20">Ultra-Portable</span>
+                  <h3 class="text-2xl font-bold text-white mt-3">NEEWER HB60C</h3>
+                  <p class="text-sm text-zinc-400 mt-1">Best for travel, carry-on kits & quick run-and-gun fill.</p>
+                </div>
+                <span class="text-right">
+                  <span class="block text-2xl font-extrabold text-white">60W</span>
+                  <span class="text-xs text-zinc-400">Output</span>
+                </span>
+              </div>
+
+              <ul class="space-y-3 text-sm text-zinc-300 border-t border-white/10 pt-5">
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Weight</span><span class="font-medium text-white">1.5 lbs (palm-sized)</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Max Illuminance</span><span class="font-medium text-white">12,000 lux @ 1m</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Color Temperature</span><span class="font-medium text-white">2500K – 7500K</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Battery</span><span class="font-medium text-white">14.4V / 50W internal</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Mount</span><span class="font-medium text-white">Mini mount (+ Bowens adapter)</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Wireless Control</span><span class="font-medium text-white">NEEWER App (light matching)</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Charging & Cooling</span><span class="font-medium text-white">USB-C & internal fan</span></li>
+              </ul>
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+              <span>Frank's favorite pick for everyday use</span>
+              <span class="text-amber-300 font-semibold">~$200 Retail</span>
+            </div>
+          </article>
+
+          <!-- HB80C Card -->
+          <article class="rounded-3xl bg-studio-900 border border-white/10 p-6 sm:p-8 flex flex-col justify-between hover:border-emerald-400/40 transition">
+            <div>
+              <div class="flex items-start justify-between gap-4 mb-6">
+                <div>
+                  <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/20">Pro Power & Sync</span>
+                  <h3 class="text-2xl font-bold text-white mt-3">NEEWER HB80C</h3>
+                  <p class="text-sm text-zinc-400 mt-1">Best for multi-light setups, modifiers & longer shoots.</p>
+                </div>
+                <span class="text-right">
+                  <span class="block text-2xl font-extrabold text-white">80W*</span>
+                  <span class="text-xs text-zinc-400">Max Output</span>
+                </span>
+              </div>
+
+              <ul class="space-y-3 text-sm text-zinc-300 border-t border-white/10 pt-5">
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Output Modes</span><span class="font-medium text-white">80W (100W+ USB-C) / 60W (bat.)</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Battery</span><span class="font-medium text-white">14.4V / 72W (+44% capacity)</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Extra Runtime</span><span class="font-medium text-white">~20 min longer than HB60C</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Mount</span><span class="font-medium text-white">Built-in Bowens mount</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Wireless Control</span><span class="font-medium text-white">2.4G Master/Slave + App</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Effects & Presets</span><span class="font-medium text-white">18 scenes & 40 color presets</span></li>
+                <li class="flex justify-between gap-2"><span class="text-zinc-400">Charge Time</span><span class="font-medium text-white">2 hours via USB-C</span></li>
+              </ul>
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+              <span>*Requires external 100W+ USB-C power</span>
+              <span class="text-emerald-300 font-semibold">Studio Ready</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video Outline / Chapters -->
+    <section id="chapters" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Timestamps</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">Video Chapter Outline</h2>
+        </div>
+        <p class="text-sm text-zinc-400">Jump straight to any moment in the YouTube video.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <a href="http://www.youtube.com/watch?v=VuQWSthMzZo&t=0s" target="_blank" rel="noopener noreferrer"
+           class="group rounded-2xl bg-studio-900 border border-white/10 p-5 hover:border-amber-400/50 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs text-amber-300 bg-amber-400/10 px-2.5 py-1 rounded-full">00:00</span>
+            <span class="text-xs text-zinc-500 group-hover:text-white transition">Watch &rarr;</span>
+          </div>
+          <h3 class="font-semibold text-white">Intro & The Lighting Problem</h3>
+          <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">Why creators skip bulky lights on location and a before/after look with continuous LED fill.</p>
+        </a>
+
+        <a href="http://www.youtube.com/watch?v=VuQWSthMzZo&t=65s" target="_blank" rel="noopener noreferrer"
+           class="group rounded-2xl bg-studio-900 border border-white/10 p-5 hover:border-amber-400/50 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs text-amber-300 bg-amber-400/10 px-2.5 py-1 rounded-full">01:05</span>
+            <span class="text-xs text-zinc-500 group-hover:text-white transition">Watch &rarr;</span>
+          </div>
+          <h3 class="font-semibold text-white">HB60C Overview & Specs</h3>
+          <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">1.5 lb carry-on size, physical dials, scenes, color gels, and photo-based light matching in the app.</p>
+        </a>
+
+        <a href="http://www.youtube.com/watch?v=VuQWSthMzZo&t=223s" target="_blank" rel="noopener noreferrer"
+           class="group rounded-2xl bg-studio-900 border border-white/10 p-5 hover:border-amber-400/50 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs text-amber-300 bg-amber-400/10 px-2.5 py-1 rounded-full">03:43</span>
+            <span class="text-xs text-zinc-500 group-hover:text-white transition">Watch &rarr;</span>
+          </div>
+          <h3 class="font-semibold text-white">Mini Octabox & Bowens Adapter</h3>
+          <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">Diffuser, optional separately sold grid, and adapting standard Bowens modifiers to the HB60C.</p>
+        </a>
+
+        <a href="http://www.youtube.com/watch?v=VuQWSthMzZo&t=270s" target="_blank" rel="noopener noreferrer"
+           class="group rounded-2xl bg-studio-900 border border-white/10 p-5 hover:border-amber-400/50 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs text-amber-300 bg-amber-400/10 px-2.5 py-1 rounded-full">04:30</span>
+            <span class="text-xs text-zinc-500 group-hover:text-white transition">Watch &rarr;</span>
+          </div>
+          <h3 class="font-semibold text-white">Impromptu Portrait Shoot</h3>
+          <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">Outdoor shoot with Kayla testing shade fill, middle rose gel, double golden light, and green + orange contrast.</p>
+        </a>
+
+        <a href="http://www.youtube.com/watch?v=VuQWSthMzZo&t=384s" target="_blank" rel="noopener noreferrer"
+           class="group rounded-2xl bg-studio-900 border border-white/10 p-5 hover:border-amber-400/50 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs text-amber-300 bg-amber-400/10 px-2.5 py-1 rounded-full">06:24</span>
+            <span class="text-xs text-zinc-500 group-hover:text-white transition">Watch &rarr;</span>
+          </div>
+          <h3 class="font-semibold text-white">HB80C Deep Dive</h3>
+          <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">80W USB-C power, built-in Bowens mount, 2.4G wireless master-slave control, and 72W battery.</p>
+        </a>
+
+        <a href="http://www.youtube.com/watch?v=VuQWSthMzZo&t=491s" target="_blank" rel="noopener noreferrer"
+           class="group rounded-2xl bg-studio-900 border border-white/10 p-5 hover:border-amber-400/50 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs text-amber-300 bg-amber-400/10 px-2.5 py-1 rounded-full">08:11</span>
+            <span class="text-xs text-zinc-500 group-hover:text-white transition">Watch &rarr;</span>
+          </div>
+          <h3 class="font-semibold text-white">Which Is Right for You & Frank's Take</h3>
+          <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">Choosing between portability and power, plus why Frank wants the HB60C for his car and office.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Verdict & Frank's Take -->
+    <section id="verdict" class="py-16 sm:py-24 bg-gradient-to-b from-studio-900/60 to-studio-950 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 rounded-3xl bg-studio-900 border border-white/10 p-6 sm:p-8">
+          <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Buying Verdict</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-2">Which light should you pick?</h2>
+
+          <div class="mt-6 space-y-4">
+            <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20">
+              <h3 class="font-semibold text-amber-300">Pick the HB60C if...</h3>
+              <p class="text-sm text-zinc-300 mt-1">You want the lightest, smallest continuous LED light to toss in your camera bag or airplane carry-on, and basic app control is all you need.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
+              <h3 class="font-semibold text-emerald-300">Pick the HB80C if...</h3>
+              <p class="text-sm text-zinc-300 mt-1">You want extra output (80W via USB-C), ~20 minutes more battery life, a built-in Bowens mount, and 2.4G wireless master-slave syncing with other lights.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-3xl bg-white/5 border border-white/10 p-6 sm:p-8">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold">F</div>
+            <div>
+              <h3 class="font-semibold text-white">Frank's Take</h3>
+              <p class="text-xs text-zinc-400">Timestamp 10:05</p>
+            </div>
+          </div>
+          <blockquote class="text-sm sm:text-base text-zinc-200 leading-relaxed italic">
+            “I love the compact size of the HB60C, I love the ease of it, and I could see myself keeping it in my car all the time—you never know when you’ll need a nice light in any situation.”
+          </blockquote>
+          <p class="text-xs text-zinc-400 mt-4">He also praised holding it in one hand with the included grip while photographing with the other, plus controlling it from his phone.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 py-8 px-4 sm:px-6 lg:px-8 text-center text-xs text-zinc-500">
+    <p>Created from <a href="http://www.youtube.com/watch?v=VuQWSthMzZo" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline">Chelsea Northrup Mercado's “Stop using UGLY LIGHT!”</a> review on YouTube.</p>
+  </footer>
+
+  <script>
+    // Interactive Portrait Lighting Simulator Logic
+    const leftLightGlow = document.getElementById('leftLightGlow');
+    const rightLightGlow = document.getElementById('rightLightGlow');
+    const subjectWash = document.getElementById('subjectWash');
+    const simBadge = document.getElementById('simBadge');
+    const kelvinReadout = document.getElementById('kelvinReadout');
+    const leftLabel = document.getElementById('leftLabel');
+    const rightLabel = document.getElementById('rightLabel');
+    const simNote = document.getElementById('simNote');
+    const kelvinSlider = document.getElementById('kelvinSlider');
+    const sliderValue = document.getElementById('sliderValue');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+
+    const presets = {
+      shade: {
+        badge: 'Shade Only (No LED)',
+        readout: 'Ambient Shade',
+        leftColor: 'rgba(113,113,122,0.18)',
+        rightColor: 'rgba(113,113,122,0.12)',
+        wash: 'radial-gradient(circle at 50% 30%, rgba(161,161,170,0.22), rgba(24,24,27,0.85))',
+        leftText: 'Left: Off',
+        rightText: 'Right: Off',
+        note: 'Without fill light in deep shade, subjects look flat and lack separation from the background.'
+      },
+      rose: {
+        badge: 'HB60C · Middle Rose Gel',
+        readout: 'App Gel: Middle Rose',
+        leftColor: 'rgba(244,114,182,0.55)',
+        rightColor: 'rgba(244,114,182,0.08)',
+        wash: 'radial-gradient(circle at 22% 45%, rgba(251,113,133,0.58), rgba(24,24,27,0.72) 72%)',
+        leftText: 'Left (HB60C): Middle Rose',
+        rightText: 'Right: Off',
+        note: 'Using the NEEWER app color gels, Chelsea added a soft, warm pinky glow to flatter Kayla in the shade.'
+      },
+      golden: {
+        badge: 'HB60C + HB80C · Double Golden',
+        readout: 'Dual Warm Sunset Fill',
+        leftColor: 'rgba(251,191,36,0.62)',
+        rightColor: 'rgba(249,115,22,0.52)',
+        wash: 'linear-gradient(90deg, rgba(251,191,36,0.55), rgba(249,115,22,0.45))',
+        leftText: 'Left (HB60C): Warm Gold',
+        rightText: 'Right (HB80C): Warm Gold',
+        note: 'Adding the HB80C as a second light doubles the golden sunset warmth across the subject.'
+      },
+      contrast: {
+        badge: 'HB60C + HB80C · Contrasting Gels',
+        readout: 'Key: Orange · Rim: Green',
+        leftColor: 'rgba(52,211,153,0.6)',
+        rightColor: 'rgba(249,115,22,0.65)',
+        wash: 'linear-gradient(105deg, rgba(16,185,129,0.58) 0%, rgba(24,24,27,0.3) 48%, rgba(249,115,22,0.62) 100%)',
+        leftText: 'Left (HB60C): Green Gel',
+        rightText: 'Right (HB80C): Orange Gel',
+        note: 'Pairing the HB60C (green gel) with the HB80C (orange gel) adds a cinematic pop of contrasting color while keeping skin tones warm.'
+      }
+    };
+
+    function applyPreset(key) {
+      const p = presets[key];
+      if (!p) return;
+      simBadge.textContent = p.badge;
+      kelvinReadout.textContent = p.readout;
+      leftLightGlow.style.background = p.leftColor;
+      rightLightGlow.style.background = p.rightColor;
+      subjectWash.style.background = p.wash;
+      leftLabel.textContent = p.leftText;
+      rightLabel.textContent = p.rightText;
+      simNote.textContent = p.note;
+
+      presetButtons.forEach((btn) => {
+        const isActive = btn.dataset.preset === key;
+        btn.classList.toggle('border-amber-400/50', isActive);
+        btn.classList.toggle('bg-white/10', isActive);
+        btn.classList.toggle('border-white/10', !isActive);
+        btn.classList.toggle('bg-white/5', !isActive);
+      });
+    }
+
+    function kelvinToRgba(kelvin, alpha) {
+      const t = (kelvin - 2500) / (7500 - 2500);
+      const r = Math.round(255 - t * 95);
+      const g = Math.round(170 + (1 - Math.abs(t - 0.5) * 2) * 75);
+      const b = Math.round(90 + t * 165);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    kelvinSlider.addEventListener('input', (e) => {
+      const k = Number(e.target.value);
+      sliderValue.textContent = `${k}K`;
+      simBadge.textContent = 'Manual Color Temperature';
+      kelvinReadout.textContent = `HB60C: ${k}K`;
+      const glowColor = kelvinToRgba(k, 0.62);
+      leftLightGlow.style.background = glowColor;
+      rightLightGlow.style.background = kelvinToRgba(k, 0.16);
+      subjectWash.style.background = `radial-gradient(circle at 28% 42%, ${glowColor}, rgba(24,24,27,0.75) 75%)`;
+      leftLabel.textContent = `Left (HB60C): ${k}K`;
+      rightLabel.textContent = 'Right: Off';
+      simNote.textContent = `Adjusting color temperature from 2500K (warm tungsten/sunset) to 7500K (cool shade/overcast) helps match ambient light seamlessly.`;
+    });
+
+    // Initialize with the contrasting duo from the video
+    applyPreset('contrast');
+  </script>
+</body>
+</html>
