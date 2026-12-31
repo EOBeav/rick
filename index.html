@@ -262,14 +262,16 @@
                 </p>
 
                 <!-- Contact Form (No alert(), uses inline confirmation message box) -->
-                <form id="contact-form" class="max-w-xl mx-auto space-y-5 text-left" 
-                    method="POST" 
-                    action="https://formspree.io/f/myejvwnj">
+                <form 
+                    action="https://formspree.io/f/myejvwnj"
+                    id="contact-form" 
+                    class="max-w-xl mx-auto space-y-5 text-left" 
+                    method="POST">
                     
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div>
                             <label for="name" class="block text-sm font-medium text-brand-navy mb-1.5">Your Name</label>
-                            <input type="text" id="name" required placeholder="Jane Doe" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
+                            <input type="text" id="name" required placeholder="Your Name" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
                         </div>
                         <div>
                             <label for="email" class="block text-sm font-medium text-brand-navy mb-1.5">Email Address</label>
