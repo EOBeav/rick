@@ -83,7 +83,7 @@
                 <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
                     <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-brand-gold/30 text-brand-navy text-xs font-semibold tracking-wide uppercase">
                         <span class="w-2 h-2 rounded-full bg-brand-sage"></span>
-                        <span>NE Oregon &amp; SE Washington</span>
+                        <span>Hermiston &amp; Eastern Oregon</span>
                     </div>
                     
                     <h1 class="text-4xl sm:text-5xl lg:text-6xl font-light text-brand-navy leading-tight tracking-tight">
@@ -173,7 +173,7 @@
                     </div>
                     <h3 class="text-xl font-medium text-white mb-2">Sports</h3>
                     <p class="text-sm text-brand-mint/90 leading-relaxed font-light">
-                        Dynamic action shots and crisp athlete portraits that highlight dedication and grit. 
+                        Dynamic action shots and crisp athlete portraits that highlight dedication, grit, and team spirit.
                     </p>
                 </div>
 
@@ -234,7 +234,7 @@
                             A Local Touch
                         </h2>
                         <p class="text-brand-navy/85 leading-relaxed font-light text-base sm:text-lg">
-                            My wife, Susan, and I call Hermiston home, along with our new kitten, Ash. I'm proud to serve Umatilla County and the greater Eastern Oregon region, capturing the unique spirit of our community.
+                            My wife, Susan, and I call Hermiston home, along with our ginormous orange cat, Simon. I'm proud to serve Umatilla County and the greater Eastern Oregon region, capturing the unique spirit of our community.
                         </p>
                     </div>
                     <div class="mt-8 pt-6 border-t border-brand-gold/60 flex items-center gap-3 text-brand-navy/80">
@@ -262,25 +262,20 @@
                 </p>
 
                 <!-- Contact Form (No alert(), uses inline confirmation message box) -->
-                <form 
-                    action="https://formspree.io/f/myejvwnj"
-                    id="contact-form" 
-                    class="max-w-xl mx-auto space-y-5 text-left" 
-                    method="POST">
-                    
+                <form id="contact-form" action="https://formspree.io/f/myejvwnj" method="POST" class="max-w-xl mx-auto space-y-5 text-left">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div>
                             <label for="name" class="block text-sm font-medium text-brand-navy mb-1.5">Your Name</label>
-                            <input type="text" id="name" required placeholder="Your Name" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
+                            <input type="text" id="name" name="name" required placeholder="Your Name" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
                         </div>
                         <div>
                             <label for="email" class="block text-sm font-medium text-brand-navy mb-1.5">Email Address</label>
-                            <input type="email" id="email" required placeholder="jane@example.com" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
+                            <input type="email" id="email" name="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
                         </div>
                     </div>
                     <div>
                         <label for="session-type" class="block text-sm font-medium text-brand-navy mb-1.5">Session Type</label>
-                        <select id="session-type" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
+                        <select id="session-type" name="session-type" class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all">
                             <option value="Senior Portraits">Senior Portraits</option>
                             <option value="Family Portraits">Family Portraits</option>
                             <option value="Sports Photography">Sports Photography</option>
@@ -290,9 +285,9 @@
                     </div>
                     <div>
                         <label for="message" class="block text-sm font-medium text-brand-navy mb-1.5">Tell Me About What You're Looking For</label>
-                        <textarea id="message" rows="4" required placeholder="Share a bit about your ideas, timeline, or any questions..." class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all"></textarea>
+                        <textarea id="message" name="message" rows="4" required placeholder="Share a bit about your ideas, timeline, or any questions..." class="w-full px-4 py-3 rounded-xl border border-brand-mint bg-brand-mint/10 text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all"></textarea>
                     </div>
-                    <button type="submit" class="w-full py-4 rounded-full bg-brand-navy text-brand-gold font-semibold text-base hover:bg-brand-teal hover:text-white transition-all shadow-md">
+                    <button id="submit-btn" type="submit" class="w-full py-4 rounded-full bg-brand-navy text-brand-gold font-semibold text-base hover:bg-brand-teal hover:text-white transition-all shadow-md disabled:opacity-60 disabled:cursor-not-allowed">
                         Send Message
                     </button>
                 </form>
@@ -301,31 +296,27 @@
                 <div id="form-success" class="hidden mt-6 p-4 rounded-xl bg-brand-sage/15 border border-brand-sage text-brand-navy text-sm font-medium">
                     Thank you for reaching out! Your message has been received, and Rick will get back to you soon.
                 </div>
+
+                <!-- Inline Error Message Box (Hidden by default) -->
+                <div id="form-error" class="hidden mt-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+                    Oops! There was a problem submitting your form. Please try again.
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-brand-navy text-brand-mint/80 py-10">
+    <footer class="bg-brand-navy text-brand-mint/80 py-10 border-t border-brand-mint/20">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
-            <div>
-                &copy; <span id="current-year"></span> <span class="text-white font-medium">Rick Scheibner Photography</span>. All rights reserved.
-            </div>
-            <div class="flex items-center space-x-6">
-                <span>Hermiston, OR</span>
-                <span class="text-brand-gold">&bull;</span>
-                <span>Umatilla County</span>
-            </div>
+            <p>&copy; 2026 Rick Scheibner Photography. All rights reserved.</p>
+            <p class="text-brand-gold/90">Hermiston, Umatilla County &amp; Eastern Oregon</p>
         </div>
     </footer>
 
     <!-- Interactive JavaScript -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Dynamically set current year in footer
-            document.getElementById('current-year').textContent = new Date().getFullYear();
-
-            // Mobile menu toggle logic
+            // Mobile Menu Toggle
             const mobileMenuBtn = document.getElementById('mobile-menu-btn');
             const mobileMenu = document.getElementById('mobile-menu');
 
@@ -341,19 +332,51 @@
                 });
             });
 
-            // Handle Contact Form submission gracefully without alert()
+            // Handle Contact Form submission via Formspree without alert()
             const contactForm = document.getElementById('contact-form');
+            const submitBtn = document.getElementById('submit-btn');
             const formSuccess = document.getElementById('form-success');
+            const formError = document.getElementById('form-error');
 
-            contactForm.addEventListener('submit', (e) => {
+            contactForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                formSuccess.classList.remove('hidden');
-                contactForm.reset();
-                
-                // Hide confirmation after 6 seconds
-                setTimeout(() => {
-                    formSuccess.classList.add('hidden');
-                }, 6000);
+                formSuccess.classList.add('hidden');
+                formError.classList.add('hidden');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Sending...';
+
+                try {
+                    const response = await fetch(contactForm.action, {
+                        method: contactForm.method,
+                        body: new FormData(contactForm),
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        formSuccess.classList.remove('hidden');
+                        contactForm.reset();
+                        // Hide confirmation after 6 seconds
+                        setTimeout(() => {
+                            formSuccess.classList.add('hidden');
+                        }, 6000);
+                    } else {
+                        const data = await response.json();
+                        if (data && Object.hasOwn(data, 'errors')) {
+                            formError.textContent = data.errors.map(err => err.message).join(', ');
+                        } else {
+                            formError.textContent = 'Oops! There was a problem submitting your form. Please try again.';
+                        }
+                        formError.classList.remove('hidden');
+                    }
+                } catch (error) {
+                    formError.textContent = 'Oops! There was a problem submitting your form. Please check your connection and try again.';
+                    formError.classList.remove('hidden');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Send Message';
+                }
             });
         });
     </script>
